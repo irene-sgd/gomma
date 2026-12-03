@@ -28,14 +28,15 @@
   .brand { display: inline-block; line-height: 0; border-radius: 4px; }
   .brand:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; }
 
-  .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 40px; }
+  .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
   h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: 0.98; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
-  .lede { margin: 0; max-width: 52ch; color: var(--text-subdued); }
   h2 { margin: 0 0 24px; font-size: 24px; line-height: 1.25; font-weight: 700; }
   h3 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
 
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .card { background: var(--bg-highlight); border-radius: 8px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
+  .rate-section { padding: 40px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .card { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .card + .card { padding-left: 32px; border-left: 1px solid var(--border-essential); }
   .price { margin: 0; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 700; }
   .price small { font-size: 16px; letter-spacing: 0; color: var(--text-subdued); font-weight: 700; }
   .card p { margin: 0; color: var(--text-subdued); max-width: 44ch; }
@@ -47,25 +48,22 @@
   .list .v { color: var(--text-subdued); text-align: right; }
   .note { margin: 16px 0 0; font-size: 14px; color: var(--text-subdued); max-width: 62ch; }
 
-  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .terms { display: grid; gap: 24px; }
-  .terms p { margin: 0; color: var(--text-subdued); max-width: 62ch; }
-
-  .cta { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .cta h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
-  .cta p { margin: 0; max-width: 46ch; color: var(--text-subdued); }
+  .terms-detail summary { cursor: pointer; font-size: 24px; line-height: 1.25; font-weight: 700; }
+  .terms-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+  .terms-content h3 { margin-bottom: 8px; }
+  .terms-content p { margin: 0; color: var(--text-subdued); }
+  .terms-content section { display: grid; align-content: start; gap: 20px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 32px; border: 0; border-radius: 9999px; background: var(--text); color: var(--bg-base); font: 700 16px/1 var(--font); text-decoration: none; transition: transform 33ms; }
   .btn:hover { transform: scale(1.04); }
   .btn:active { transform: scale(1); opacity: 0.7; }
   .btn:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-  .btn-outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--border-essential); }
-  .btn-outline:hover { box-shadow: inset 0 0 0 1px var(--text); }
 
   @media (max-width: 900px) {
     .panel { padding: 24px 16px; }
-    .cards, .grid2 { grid-template-columns: minmax(0, 1fr); }
-    .card { padding: 24px 16px; }
+    .rate-section { padding: 24px 16px; }
+    .cards, .terms-content { grid-template-columns: minmax(0, 1fr); }
+    .card + .card { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--border-essential); }
     .list li { flex-direction: column; gap: 4px; }
     .list .v { text-align: left; }
   }
@@ -85,23 +83,19 @@
       <path d="M85.745 0.287918V15.7121H83.1023V1.11054L83.9622 1.15167L76.6426 15.7121H73.6854L66.3657 1.17224L67.2256 1.13111V15.7121H64.583V0.287918H68.8196L75.8666 14.5398H74.4824L81.5084 0.287918H85.745Z" fill="white"/>
       <path d="M91.151 12.1748V9.93316H102.141V12.1748H91.151ZM98.4497 0.287918L106 15.7121H103.043L96.1845 1.3162H97.2542L90.396 15.7121H87.4387L94.9891 0.287918H98.4497Z" fill="white"/>
     </svg></a>
-    <div>
-      <h1>Simple, honest pricing.</h1>
-    </div>
-    <p class="lede">We price by the hour, so you pay for the work and nothing else. Every figure is in USD. Get a quick indicative estimate or book a short call and we'll confirm a quote in writing.</p>
+    <h1>Pricing</h1>
     <div class="actions">
       <a class="btn" href="/quote/">Get a quote</a>
-      <a class="btn btn-outline" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
     </div>
   </header>
 
-  <section class="panel" aria-labelledby="rates">
-    <h2 id="rates">Ways to work with us</h2>
+  <section class="rate-section" aria-labelledby="rates">
+    <h2 id="rates">Rates</h2>
     <div class="cards">
       <div class="card">
         <h3>Project</h3>
         <p class="price">$65 <small>per hour</small></p>
-        <p>For a defined piece of work, such as an identity, a website, packaging, motion or signage. We estimate the hours up front and agree the scope in writing.</p>
+        <p>Identity, web, packaging, motion and signage. Scope agreed up front.</p>
         <ul>
           <li>2 revision rounds included per deliverable</li>
           <li>50% deposit to start, 50% on delivery</li>
@@ -111,10 +105,10 @@
       <div class="card">
         <h3>Retainer</h3>
         <p class="price"><small>from</small> $50 <small>per hour</small></p>
-        <p>For ongoing work with a team that behaves like part of yours. You buy a fixed block of hours each month, at $50 an hour or a higher rate agreed with you.</p>
+        <p>A monthly block of hours at $50/hour or an agreed higher rate.</p>
         <ul>
           <li>Invoiced on the 25th, due within 7 days</li>
-          <li>Extra hours billed at the base rate, only with your approval</li>
+          <li>Extra hours at base rate, with approval</li>
           <li>Unused hours do not roll over</li>
           <li>End at any time with 30 days' written notice</li>
         </ul>
@@ -123,43 +117,33 @@
   </section>
 
   <section class="panel" aria-labelledby="surcharges">
-    <h2 id="surcharges">Need it faster?</h2>
+    <h2 id="surcharges">Rush rates</h2>
     <ul class="list">
-      <li><span class="k">Rush</span><span class="v">+30% · delivery needed in under 5 working days</span></li>
-      <li><span class="k">Same day</span><span class="v">+50% · requested and delivered on the same day</span></li>
-      <li><span class="k">Weekend or holiday</span><span class="v">+40% · work requested on a weekend or public holiday</span></li>
-      <li><span class="k">Overtime</span><span class="v">+35% · work requested beyond the agreed daily or monthly hours</span></li>
+      <li><span class="k">Under 5 working days</span><span class="v">+30%</span></li>
+      <li><span class="k">Same day</span><span class="v">+50%</span></li>
+      <li><span class="k">Weekend</span><span class="v">+40%</span></li>
+      <li><span class="k">Beyond agreed hours</span><span class="v">+35%</span></li>
     </ul>
-    <p class="note">Surcharges never stack. Only the highest one that applies is charged, and it is shown on the invoice for the period the work was done.</p>
+    <p class="note">Only the highest applicable surcharge applies.</p>
   </section>
 
-  <div class="grid2">
-    <section class="panel terms" aria-labelledby="scope">
-      <h2 id="scope">Scope and payment</h2>
-      <div><h3>Revisions</h3><p>Two rounds are included per deliverable. Extra rounds are billed at $50 an hour. A change in scope is quoted and approved in writing before work starts.</p></div>
-      <div><h3>Projects</h3><p>50% deposit before work starts and the balance on delivery, due within 7 days. The deposit is non-refundable. If a project is cancelled, work done beyond the deposit is billed at the project rate up to the date of cancellation.</p></div>
-      <div><h3>Late payment</h3><p>A late fee of 1.5% a month applies to an unpaid balance from the first day overdue. We send a written reminder at 7 days and pause work at 14 days until the balance is cleared. A retainer is suspended at 30 days.</p></div>
-      <div><h3>Currency and fees</h3><p>All invoices are in USD. Bank and transfer fees are paid by the client, so we receive the full invoiced amount. Rates are reviewed once a year, with 30 days' written notice before any increase.</p></div>
-    </section>
-
-    <section class="panel terms" aria-labelledby="promise">
-      <h2 id="promise">What we hold ourselves to</h2>
-      <div><h3>Delays on our side</h3><p>We tell you as soon as we know, with a new date, never at the deadline. If we miss a deadline we caused, you get a credit of 5% of that deliverable's fee for each week of delay, up to 20%.</p></div>
-      <div><h3>Mistakes</h3><p>Errors in our work are fixed at no charge and do not count as a revision round. A wrong invoice is corrected with a new due date and no late fee on the corrected amount.</p></div>
-      <div><h3>Disputed charges</h3><p>Tell us within 7 days of an invoice. You pay the undisputed amount on time and we review the rest within 5 working days.</p></div>
-      <div><h3>Delays on your side</h3><p>If feedback or assets arrive late, our deadlines move by the same number of days.</p></div>
-      <div><h3>Ownership</h3><p>Rights to the final work transfer to you on full payment. Until then we keep them. We may show the work in our portfolio unless we agree otherwise in writing.</p></div>
-    </section>
-  </div>
-
-  <section class="panel cta">
-    <h2>Tell us what you're making.</h2>
-    <p>Share a few details and get an indicative estimate in seconds, or talk it through with us first.</p>
-    <div class="actions">
-      <a class="btn" href="/quote/">Get a quote</a>
-      <a class="btn btn-outline" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
+  <details class="panel terms-detail">
+    <summary>Terms</summary>
+    <div class="terms-content">
+      <section aria-label="Scope and payment terms">
+        <div><h3>Projects</h3><p>50% deposit to start; balance due within 7 days of delivery. Deposit is non-refundable. On cancellation, work beyond the deposit is billed at the project rate.</p></div>
+        <div><h3>Revisions and scope</h3><p>Two rounds per deliverable; additional rounds at $50/hour. Scope changes are quoted and approved before work starts.</p></div>
+        <div><h3>Late payment</h3><p>1.5% monthly fee from the first overdue day. Reminder at 7 days; work pauses at 14 days; retainers suspend at 30 days.</p></div>
+        <div><h3>Currency and rates</h3><p>Invoices are in USD; client covers transfer fees. Rates are reviewed annually with 30 days' written notice of increases.</p></div>
+      </section>
+      <section aria-label="Delivery and ownership terms">
+        <div><h3>Delays</h3><p>Client delays move deadlines by the same number of days. For studio-caused delays, we notify you with a revised date and credit 5% per week, up to 20% of the affected deliverable's fee.</p></div>
+        <div><h3>Errors and invoices</h3><p>We fix errors in our work free of charge. Corrected invoices receive a new due date and no late fee on the corrected amount.</p></div>
+        <div><h3>Disputes</h3><p>Raise invoice disputes within 7 days. Pay undisputed amounts on time; we review the rest within 5 working days.</p></div>
+        <div><h3>Ownership</h3><p>Rights transfer on full payment. We may show completed work in our portfolio unless agreed otherwise in writing.</p></div>
+      </section>
     </div>
-  </section>
+  </details>
 </main>
 </body>
 </html>
