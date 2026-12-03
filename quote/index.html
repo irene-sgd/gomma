@@ -54,6 +54,15 @@
   textarea::placeholder { color: var(--text-subdued); opacity: 1; }
   textarea:hover { background-color: var(--bg-press); }
   textarea:focus-visible { outline: 3px solid var(--text); }
+  .brief-meter { display: grid; gap: 8px; }
+  .brief-meter__track { height: 6px; overflow: hidden; border-radius: 9999px; background: var(--bg-tinted); }
+  .brief-meter__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--text-subdued); transform: scaleX(0); transform-origin: left center; transition: transform 180ms var(--ease-out), background-color 180ms ease; }
+  .brief-meter[data-state="ready"] .brief-meter__fill { background: var(--accent); }
+  .brief-meter[data-state="long"] .brief-meter__fill { background: var(--negative); }
+  .brief-meter__message { margin: 0; color: var(--text-subdued); font-size: 14px; }
+  .brief-meter[data-state="ready"] .brief-meter__message { color: var(--accent); }
+  .brief-meter[data-state="long"] .brief-meter__message { color: var(--negative); }
+  @media (prefers-reduced-motion: reduce) { .brief-meter__fill { transition: none; } }
   input[type="text"]:hover, input[type="email"]:hover { background-color: var(--bg-press); }
   input[type="text"]:focus-visible, input[type="email"]:focus-visible { outline: 3px solid var(--text); }
   [aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--negative); }
@@ -179,7 +188,13 @@
         <legend>Your project</legend>
         <div class="field">
           <label class="label" for="project">Tell us about your project</label>
-          <textarea id="project" name="project" rows="6" maxlength="1000" placeholder="What would you like to make, and who is it for?" required aria-describedby="project-error"></textarea>
+          <textarea id="project" name="project" rows="6" maxlength="1000" placeholder="What would you like to make, and who is it for?" required aria-describedby="project-error brief-guidance"></textarea>
+          <div class="brief-meter" id="brief-meter" data-state="empty">
+            <div class="brief-meter__track" id="brief-progress" role="progressbar" aria-label="Brief quality" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Add a few useful details">
+              <span class="brief-meter__fill" id="brief-progress-fill"></span>
+            </div>
+            <p class="brief-meter__message" id="brief-guidance">A few lines are enough: what you need, who it’s for, and the main goal.</p>
+          </div>
           <p class="error" id="project-error" hidden></p>
         </div>
         <div class="field">
@@ -223,7 +238,7 @@
       </fieldset>
 
       <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true">
-        <p class="note">Enter a project description to see an estimate. Timeline is optional.</p>
+        <p class="note">Your estimate will appear here once the brief has enough detail.</p>
       </section>
 
       <div class="hp" aria-hidden="true">
@@ -309,6 +324,50 @@
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   }
 
+  var briefMeter = document.getElementById('brief-meter');
+  var briefProgress = document.getElementById('brief-progress');
+  var briefProgressFill = document.getElementById('brief-progress-fill');
+  var briefGuidance = document.getElementById('brief-guidance');
+  var briefAssessment = { ready: false, long: false };
+  function assessBrief(text) {
+    var words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
+    var hasWhat = /\b(brand|identity|logo|website|web site|site|app|packaging|label|campaign|motion|video|signage|print|illustration|presentation|design|create|build|redesign|refresh|rebrand|launch|product|content|strategy)\b/i.test(text);
+    var hasAudience = /\b(audience|customers?|clients?|community|people|users?|founders?|families|patients|members|students|visitors|artists|musicians|parents|children|teams?|businesses|startups?|caf[eé]s?|restaurants?|shops?|travellers?|travelers?|donors?|supporters?)\b/i.test(text)
+      || /\b(?:for|aimed at|designed for|targeting)\s+(?:(?:my|our|the|a|an|local|new|young)\s+)?(?!website\b|web\s+site\b|site\b|brand\b|logo\b|identity\b|packaging\b|campaign\b|app\b|project\b)[a-z][a-z-]+/i.test(text);
+    var hasGoal = /\b(to help|so we can|so that|in order to|goal|aim|purpose|improve|launch|grow|reach|attract|connect|communicate|sell|support|raise awareness|stand out|make it easier)\b/i.test(text);
+    var lengthScore = Math.min(20, Math.round(words.length * 2.5));
+    var score = Math.min(100, lengthScore + (hasWhat ? 27 : 0) + (hasAudience ? 27 : 0) + (hasGoal ? 26 : 0));
+    var tooLong = words.length > 120;
+    return { score: score, words: words.length, ready: score >= 90 && !tooLong, long: tooLong, hasWhat: hasWhat, hasAudience: hasAudience, hasGoal: hasGoal };
+  }
+
+  function updateBriefMeter() {
+    var text = value('project');
+    briefAssessment = assessBrief(text);
+    var status = briefAssessment.long ? 'long' : briefAssessment.ready ? 'ready' : text ? 'building' : 'empty';
+    briefMeter.dataset.state = status;
+    briefProgress.setAttribute('aria-valuenow', String(briefAssessment.score));
+    briefProgress.setAttribute('aria-valuetext', briefAssessment.long
+      ? 'Too long; keep the key details'
+      : briefAssessment.ready ? 'Good balance' : 'Add a few useful details');
+    briefProgressFill.style.transform = 'scaleX(' + briefAssessment.score / 100 + ')';
+
+    if (briefAssessment.long) {
+      briefGuidance.textContent = 'This is plenty to work with. Keep the main goal and key details; you can share the rest later.';
+    } else if (briefAssessment.ready) {
+      briefGuidance.textContent = 'Good balance. Your estimate will start shortly.';
+    } else {
+      var missing = [];
+      if (!briefAssessment.hasWhat) missing.push('what you need');
+      if (!briefAssessment.hasAudience) missing.push('who it’s for');
+      if (!briefAssessment.hasGoal) missing.push('the main goal');
+      briefGuidance.textContent = missing.length
+        ? 'Add ' + missing.join(', ').replace(/, ([^,]*)$/, ', and $1') + '.'
+        : 'Add a little more context to complete the brief.';
+    }
+    return briefAssessment;
+  }
+
   function estimateRequestKey() {
     return JSON.stringify({ project: value('project'), timeline: value('timeline') || 'Flexible', included: checked(), budget: value('budget') });
   }
@@ -344,14 +403,16 @@
 
   var lastEstimateKey = '';
   var estimateStarted = false;
+  var estimateNeedsRefresh = false;
   var estimateTimer;
   function scheduleEstimate() {
-    if (value('project').length < 10) return;
+    if (!updateBriefMeter().ready) return;
     window.clearTimeout(estimateTimer);
     estimateTimer = window.setTimeout(function () {
       var key = estimateRequestKey();
       if (key === lastEstimateKey) return;
       lastEstimateKey = key;
+      estimateNeedsRefresh = false;
       estimateStarted = true;
       showEstimateLoading();
       post('estimate', JSON.parse(key))
@@ -371,10 +432,31 @@
           status.textContent = 'Estimate unavailable right now. You can still send your details.';
           estimateBox.appendChild(status);
         });
-    }, 450);
+    }, 900);
   }
 
-  form.elements.project.addEventListener('blur', scheduleEstimate);
+  form.elements.project.addEventListener('input', function () {
+    var assessment = updateBriefMeter();
+    if (!assessment.ready) window.clearTimeout(estimateTimer);
+    if (estimateStarted && !estimateNeedsRefresh && lastEstimateKey !== estimateRequestKey()) {
+      estimateNeedsRefresh = true;
+      estimateBox.textContent = '';
+      estimateBox.removeAttribute('aria-busy');
+      var note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = assessment.long
+        ? 'Trim the brief to its key details to update the estimate.'
+        : 'Finish updating the brief to refresh the estimate.';
+      estimateBox.appendChild(note);
+      lastEstimateKey = '';
+    }
+    if (assessment.ready && !estimateStarted) {
+      scheduleEstimate();
+    }
+  });
+  form.elements.project.addEventListener('blur', function () {
+    if (briefAssessment.ready) scheduleEstimate();
+  });
   form.elements.timeline.addEventListener('change', scheduleEstimate);
   ['budget'].forEach(function (name) { form.elements[name].addEventListener('change', function () { if (estimateStarted) scheduleEstimate(); }); });
   form.querySelectorAll('input[name="included"]').forEach(function (input) {
