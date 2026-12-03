@@ -38,7 +38,6 @@
   .brand { display: inline-block; align-self: flex-start; line-height: 0; border-radius: 4px; }
   .brand:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; }
   h1 { margin: 0 0 16px; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.98; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
-  .lede { margin: 0 0 24px; max-width: 34ch; color: var(--text-subdued); }
   fieldset { border: 0; margin: 0 0 40px; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   legend { padding: 0; margin: 0 0 4px; font-size: 24px; line-height: 1.25; font-weight: 700; float: left; width: 100%; }
   legend + * { clear: both; }
@@ -51,17 +50,17 @@
 
   input[type="text"], input[type="email"] { width: 100%; height: 48px; padding: 12px 16px; border: 0; border-radius: 9999px; background-color: var(--bg-highlight); color: var(--text); font: 400 16px/24px var(--font); caret-color: var(--text); outline: none; transition: background-color 100ms; }
   textarea { width: 100%; min-height: 140px; padding: 14px 16px; border: 0; border-radius: 8px; background-color: var(--bg-highlight); color: var(--text); font: 400 16px/24px var(--font); caret-color: var(--text); outline: none; resize: vertical; transition: background-color 100ms; }
-  textarea::placeholder { color: var(--text-subdued); opacity: 1; }
+  textarea::placeholder { color: var(--text-subdued); opacity: .82; text-shadow: 0 0 2px rgba(255, 255, 255, .22), 0 0 12px rgba(255, 255, 255, .10); }
   textarea:hover { background-color: var(--bg-press); }
   textarea:focus-visible { outline: 3px solid var(--text); }
+  input[type="file"] { width: 100%; color: var(--text-subdued); font: 400 14px/1.5 var(--font); }
+  input[type="file"]::file-selector-button { min-height: 40px; margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 9999px; background: var(--bg-tinted); color: var(--text); font: 700 14px/1 var(--font); cursor: pointer; }
+  input[type="file"]::file-selector-button:hover { background: #505050; }
   .brief-meter { display: grid; gap: 8px; }
   .brief-meter__track { height: 6px; overflow: hidden; border-radius: 9999px; background: var(--bg-tinted); }
   .brief-meter__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--text-subdued); transform: scaleX(0); transform-origin: left center; transition: transform 180ms var(--ease-out), background-color 180ms ease; }
   .brief-meter[data-state="ready"] .brief-meter__fill { background: var(--accent); }
   .brief-meter[data-state="long"] .brief-meter__fill { background: var(--negative); }
-  .brief-meter__message { margin: 0; color: var(--text-subdued); font-size: 14px; }
-  .brief-meter[data-state="ready"] .brief-meter__message { color: var(--accent); }
-  .brief-meter[data-state="long"] .brief-meter__message { color: var(--negative); }
   @media (prefers-reduced-motion: reduce) { .brief-meter__fill { transition: none; } }
   input[type="text"]:hover, input[type="email"]:hover { background-color: var(--bg-press); }
   input[type="text"]:focus-visible, input[type="email"]:focus-visible { outline: 3px solid var(--text); }
@@ -149,13 +148,12 @@
     </svg></a>
     <div>
       <h1>Get a quote</h1>
-      <p class="lede">Tell us about your project and we'll be in touch.</p>
       <a class="meeting-link" id="book-intro" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
     </div>
   </aside>
 
   <main class="panel" id="main">
-    <noscript><p class="nojs">This form needs JavaScript to send. Please turn it on and reload the page, or book a meeting from the link on the left.</p></noscript>
+    <noscript><p class="nojs">Enable JavaScript to send, or book a meeting.</p></noscript>
 
     <form id="quote-form" novalidate>
       <div id="form-alert" class="alert" role="alert" hidden>
@@ -187,15 +185,19 @@
       <fieldset>
         <legend>Your project</legend>
         <div class="field">
-          <label class="label" for="project">Tell us about your project</label>
-          <textarea id="project" name="project" rows="6" maxlength="1000" placeholder="What would you like to make, and who is it for?" required aria-describedby="project-error brief-guidance"></textarea>
+          <label class="label" for="project">Brief</label>
+          <textarea id="project" name="project" rows="6" maxlength="1000" placeholder="" required aria-describedby="project-error"></textarea>
           <div class="brief-meter" id="brief-meter" data-state="empty">
             <div class="brief-meter__track" id="brief-progress" role="progressbar" aria-label="Brief quality" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Add a few useful details">
               <span class="brief-meter__fill" id="brief-progress-fill"></span>
             </div>
-            <p class="brief-meter__message" id="brief-guidance">A few lines are enough: what you need, who it’s for, and the main goal.</p>
           </div>
           <p class="error" id="project-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="label" for="attachment">Attach your reference or document <span class="opt">(optional)</span></label>
+          <input id="attachment" name="attachment" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.svg,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.ai,.psd" aria-describedby="attachment-error">
+          <p class="error" id="attachment-error" hidden></p>
         </div>
         <div class="field">
           <span class="label" id="included-label">What's included <span class="opt">(optional)</span></span>
@@ -211,7 +213,7 @@
           <div class="field">
             <label class="label" for="timeline">Timeline</label>
             <select id="timeline" name="timeline" aria-describedby="timeline-error">
-              <option value="" selected disabled>When do you need it?</option>
+              <option value="" selected disabled>Select timeline</option>
               <option>Same day</option>
               <option>Under 5 working days</option>
               <option>1 to 2 weeks</option>
@@ -237,8 +239,7 @@
         </div>
       </fieldset>
 
-      <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true">
-        <p class="note">Your estimate will appear here once the brief has enough detail.</p>
+      <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true" hidden>
       </section>
 
       <div class="hp" aria-hidden="true">
@@ -253,7 +254,7 @@
     <section class="done" id="done" tabindex="-1" hidden aria-labelledby="done-title">
       <div class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 16.6 4.9 12.3l1.4-1.4 2.9 2.9 8.5-8.5 1.4 1.4z"/></svg></div>
       <h2 id="done-title">Thank you</h2>
-      <p>We have your details and will be in touch by email. Want to talk sooner? Pick a time that suits you.</p>
+      <p>We’ll be in touch by email.</p>
       <div class="actions">
         <a class="btn" id="book-done" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
         <a class="btn btn-outline" href="/">Back to GØMMA</a>
@@ -271,6 +272,8 @@
   var estimateBox = document.getElementById('estimate');
   var alertBox = document.getElementById('form-alert');
   var alertText = document.getElementById('form-alert-text');
+  var attachmentInput = document.getElementById('attachment');
+  var attachmentError = document.getElementById('attachment-error');
   var ERROR_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3.5h1.5v4.5h-1.5V4.5zM8 12.75a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>';
 
   var FIELDS = ['contactName', 'companyName', 'contactEmail', 'project'];
@@ -312,6 +315,29 @@
     alertBox.hidden = false;
   }
 
+  var projectInput = form.elements.project;
+  var briefExample = 'We need a new brand identity for our neighborhood bakery to help us attract more local customers.';
+  var exampleTimer;
+  var exampleIndex = 0;
+  function stopBriefExample() {
+    window.clearInterval(exampleTimer);
+    exampleTimer = null;
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    projectInput.placeholder = briefExample;
+  } else {
+    exampleTimer = window.setInterval(function () {
+      if (projectInput.value) { stopBriefExample(); return; }
+      exampleIndex += 1;
+      projectInput.placeholder = briefExample.slice(0, exampleIndex);
+      if (exampleIndex >= briefExample.length) stopBriefExample();
+    }, 35);
+  }
+  projectInput.addEventListener('input', function () {
+    stopBriefExample();
+    projectInput.placeholder = '';
+  });
+
   FIELDS.forEach(function (name) {
     var input = form.elements[name];
     input.addEventListener('blur', function () { setError(name, problem(name, value(name))); });
@@ -321,13 +347,39 @@
   });
 
   function post(path, body) {
-    return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+    return fetch(API + path, {
+      method: 'POST',
+      headers: isFormData ? {} : { 'Content-Type': 'application/json' },
+      body: isFormData ? body : JSON.stringify(body)
+    });
   }
+
+  var allowedAttachment = /\.(pdf|png|jpe?g|gif|webp|svg|docx?|pptx?|xlsx?|txt|zip|ai|psd)$/i;
+  function checkAttachment() {
+    var file = attachmentInput.files && attachmentInput.files[0];
+    var message = '';
+    var files = Array.prototype.slice.call(attachmentInput.files || []);
+    if (files.length > 5) message = 'Choose up to 5 files.';
+    else if (files.reduce(function (total, item) { return total + item.size; }, 0) > 20 * 1024 * 1024) message = 'Keep the total file size under 20 MB.';
+    else if (files.some(function (item) { return !allowedAttachment.test(item.name); })) message = 'Choose PDF, image, or common document files.';
+    attachmentError.innerHTML = '';
+    if (message) {
+      attachmentError.innerHTML = ERROR_ICON + '<span></span>';
+      attachmentError.lastChild.textContent = message;
+      attachmentError.hidden = false;
+      attachmentInput.setAttribute('aria-invalid', 'true');
+    } else {
+      attachmentError.hidden = true;
+      attachmentInput.removeAttribute('aria-invalid');
+    }
+    return !message;
+  }
+  attachmentInput.addEventListener('change', checkAttachment);
 
   var briefMeter = document.getElementById('brief-meter');
   var briefProgress = document.getElementById('brief-progress');
   var briefProgressFill = document.getElementById('brief-progress-fill');
-  var briefGuidance = document.getElementById('brief-guidance');
   var briefAssessment = { ready: false, long: false };
   function assessBrief(text) {
     var words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || [];
@@ -338,7 +390,7 @@
     var lengthScore = Math.min(20, Math.round(words.length * 2.5));
     var score = Math.min(100, lengthScore + (hasWhat ? 27 : 0) + (hasAudience ? 27 : 0) + (hasGoal ? 26 : 0));
     var tooLong = words.length > 120;
-    return { score: score, words: words.length, ready: score >= 90 && !tooLong, long: tooLong, hasWhat: hasWhat, hasAudience: hasAudience, hasGoal: hasGoal };
+    return { score: score, ready: score >= 90 && !tooLong, long: tooLong };
   }
 
   function updateBriefMeter() {
@@ -348,23 +400,10 @@
     briefMeter.dataset.state = status;
     briefProgress.setAttribute('aria-valuenow', String(briefAssessment.score));
     briefProgress.setAttribute('aria-valuetext', briefAssessment.long
-      ? 'Too long; keep the key details'
-      : briefAssessment.ready ? 'Good balance' : 'Add a few useful details');
+      ? 'Too long'
+      : briefAssessment.ready ? 'Good balance' : 'In progress');
     briefProgressFill.style.transform = 'scaleX(' + briefAssessment.score / 100 + ')';
 
-    if (briefAssessment.long) {
-      briefGuidance.textContent = 'This is plenty to work with. Keep the main goal and key details; you can share the rest later.';
-    } else if (briefAssessment.ready) {
-      briefGuidance.textContent = 'Good balance. Your estimate will start shortly.';
-    } else {
-      var missing = [];
-      if (!briefAssessment.hasWhat) missing.push('what you need');
-      if (!briefAssessment.hasAudience) missing.push('who it’s for');
-      if (!briefAssessment.hasGoal) missing.push('the main goal');
-      briefGuidance.textContent = missing.length
-        ? 'Add ' + missing.join(', ').replace(/, ([^,]*)$/, ', and $1') + '.'
-        : 'Add a little more context to complete the brief.';
-    }
     return briefAssessment;
   }
 
@@ -393,9 +432,7 @@
     price.textContent = '$' + Math.round(data.priceLow).toLocaleString('en-US') + '–$' + Math.round(data.priceHigh).toLocaleString('en-US') + ' USD';
     var note = document.createElement('p');
     note.className = 'note';
-    note.textContent = value('timeline')
-      ? 'A guide based on your project details. We’ll confirm the final price with you.'
-      : 'Assumes a flexible timeline. We’ll confirm the final price with you.';
+    note.textContent = 'Indicative only · final price confirmed after review.';
     estimateBox.appendChild(heading);
     estimateBox.appendChild(price);
     estimateBox.appendChild(note);
@@ -429,8 +466,9 @@
           estimateBox.removeAttribute('aria-busy');
           var status = document.createElement('p');
           status.className = 'status';
-          status.textContent = 'Estimate unavailable right now. You can still send your details.';
+          status.textContent = 'Estimate unavailable';
           estimateBox.appendChild(status);
+          estimateBox.hidden = false;
         });
     }, 900);
   }
@@ -442,12 +480,7 @@
       estimateNeedsRefresh = true;
       estimateBox.textContent = '';
       estimateBox.removeAttribute('aria-busy');
-      var note = document.createElement('p');
-      note.className = 'note';
-      note.textContent = assessment.long
-        ? 'Trim the brief to its key details to update the estimate.'
-        : 'Finish updating the brief to refresh the estimate.';
-      estimateBox.appendChild(note);
+      estimateBox.hidden = true;
       lastEstimateKey = '';
     }
     if (assessment.ready && !estimateStarted) {
@@ -478,6 +511,7 @@
     event.preventDefault();
     if (submit.getAttribute('aria-busy') === 'true') return;
     alertBox.hidden = true;
+    if (!checkAttachment()) { attachmentInput.focus(); return; }
 
     var firstInvalid = null;
     FIELDS.forEach(function (name) {
@@ -501,9 +535,18 @@
     if (checked().length) body.included = checked();
     if (value('budget')) body.budget = value('budget');
 
+    var submission = body;
+    if (attachmentInput.files && attachmentInput.files.length) {
+      submission = new FormData();
+      submission.append('lead', JSON.stringify(body));
+      Array.prototype.forEach.call(attachmentInput.files, function (file) {
+        submission.append('attachment', file);
+      });
+    }
+
     submit.setAttribute('aria-busy', 'true');
     submit.textContent = 'Sending…';
-    post('intake', body)
+    post('intake', submission)
       .then(function (res) {
         if (res.status === 202) return finish(body.contactName, body.contactEmail);
         return res.json().catch(function () { return {}; }).then(function (data) {
@@ -516,6 +559,12 @@
           }
           showAlert(res.status === 429
             ? 'You have sent a few requests in a short time. Please wait a minute and try again.'
+            : res.status === 400 && data.error === 'too_many_files'
+              ? 'Choose up to 5 files and try again.'
+              : res.status === 413
+                ? 'Keep the total file size under 20 MB and try again.'
+              : res.status === 415
+                ? 'That file type is not supported. Please choose a PDF, image, or common document.'
             : 'We could not send your details. Please try again in a moment.');
         });
       })

@@ -9,14 +9,15 @@ export const sel = (name) => ({ select: { name } });
 const title = (text) => ({ title: [{ type: 'text', text: { content: String(text).slice(0, MAX) } }] });
 
 export function notion(env, path, { method = 'GET', body, token } = {}) {
+  const multipart = typeof FormData !== 'undefined' && body instanceof FormData;
   return fetch(`${API}/${path}`, {
     method,
     headers: {
       Authorization: `Bearer ${token || env.NOTION_TOKEN}`,
       'Notion-Version': VERSION,
-      'Content-Type': 'application/json',
+      ...(multipart ? {} : { 'Content-Type': 'application/json' }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
   });
 }
 
@@ -110,7 +111,7 @@ export const sectionHeading = (content) => ({
   heading_2: { rich_text: [{ type: 'text', text: { content } }] },
 });
 
-export async function createLeadPage(env, lead) {
+export async function createLeadPage(env, lead, attachments = []) {
   const properties = {
     Name: title(lead.companyName),
     Email: { email: lead.contactEmail },
@@ -123,11 +124,43 @@ export async function createLeadPage(env, lead) {
   const page = await ok(
     await notion(env, 'pages', {
       method: 'POST',
-      body: { parent: { type: 'data_source_id', data_source_id: env.INBOX_DATA_SOURCE_ID }, properties },
+      body: {
+        parent: { type: 'data_source_id', data_source_id: env.INBOX_DATA_SOURCE_ID },
+        properties,
+        ...(attachments.length ? {
+          children: attachments.map((attachment) => ({
+            type: 'file',
+            file: { type: 'file_upload', file_upload: { id: attachment.id } },
+          })),
+        } : {}),
+      },
     }),
     'create page'
   );
   return page.id;
+}
+
+export async function uploadLeadAttachment(env, attachment) {
+  const created = await ok(
+    await notion(env, 'file_uploads', {
+      method: 'POST',
+      body: {
+        mode: 'single_part',
+        filename: attachment.filename,
+        content_type: attachment.contentType,
+      },
+    }),
+    'create attachment upload'
+  );
+  if (!created.id) throw new Error('Notion attachment upload did not return an ID');
+
+  const form = new FormData();
+  form.append('file', attachment.file, attachment.filename);
+  await ok(
+    await notion(env, `file_uploads/${created.id}/send`, { method: 'POST', body: form }),
+    'upload attachment'
+  );
+  return { id: created.id, filename: attachment.filename };
 }
 
 export async function updateLead(env, pageId, properties) {

@@ -1,9 +1,51 @@
 import { json } from './http.js';
-import { countRecentScreenings, createLeadPage, findRecentDuplicate } from './notion.js';
+import { countRecentScreenings, createLeadPage, findRecentDuplicate, uploadLeadAttachment } from './notion.js';
 import { startScreening } from './screening.js';
 import { validateLead } from './validate.js';
 
-const MAX_BODY = 20000;
+const MAX_FILE = 20 * 1024 * 1024;
+const MAX_FILES = 5;
+const MAX_TOTAL_FILES = 20 * 1024 * 1024;
+const MAX_BODY = MAX_TOTAL_FILES + 100_000;
+const FILE_TYPES = {
+  pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  txt: 'text/plain', zip: 'application/zip', ai: 'application/postscript', psd: 'image/vnd.adobe.photoshop',
+};
+
+async function readSubmission(request) {
+  const contentType = request.headers.get('Content-Type') || '';
+  if (!contentType.toLowerCase().startsWith('multipart/form-data')) {
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return { error: 'too_large', status: 413 };
+    try { return { body: JSON.parse(raw), attachment: null }; }
+    catch { return { error: 'invalid_json', status: 400 }; }
+  }
+
+  let data;
+  try { data = await request.formData(); }
+  catch { return { error: 'invalid_multipart', status: 400 }; }
+  let body;
+  try { body = JSON.parse(data.get('lead') || ''); }
+  catch { return { error: 'invalid_json', status: 400 }; }
+
+  const files = data.getAll('attachment').filter((file) => typeof file !== 'string' && file.name);
+  if (files.length > MAX_FILES) return { error: 'too_many_files', status: 400 };
+  if (files.some((file) => file.size > MAX_FILE) || files.reduce((sum, file) => sum + file.size, 0) > MAX_TOTAL_FILES) {
+    return { error: 'file_too_large', status: 413 };
+  }
+  const attachments = [];
+  for (const file of files) {
+    const filename = file.name.split(/[\\/]/).pop().replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 180);
+    const extension = filename.split('.').pop().toLowerCase();
+    if (!filename || !FILE_TYPES[extension]) return { error: 'unsupported_file_type', status: 415 };
+    attachments.push({ file, filename, contentType: FILE_TYPES[extension] });
+  }
+  return { body, attachments };
+}
 
 async function acquireLock(lead) {
   const data = new TextEncoder().encode(`${lead.contactEmail}|${lead.companyName.toLowerCase()}`);
@@ -45,14 +87,9 @@ export async function handleIntake(request, env, ctx) {
   if (!success) return json({ error: 'rate_limited' }, 429, { ...cors, 'Retry-After': '60' });
 
   if (Number(request.headers.get('Content-Length')) > MAX_BODY) return json({ error: 'too_large' }, 413, cors);
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return json({ error: 'too_large' }, 413, cors);
-  let body;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return json({ error: 'invalid_json' }, 400, cors);
-  }
+  const submission = await readSubmission(request);
+  if (submission.error) return json({ error: submission.error }, submission.status, cors);
+  const body = submission.body;
 
   if (body && body.nickname) return json({ ok: true }, 202, cors); // honeypot: pretend success
 
@@ -63,7 +100,11 @@ export async function handleIntake(request, env, ctx) {
     if (!(await acquireLock(lead)) || (await findRecentDuplicate(env, lead))) {
       return json({ ok: true }, 202, cors);
     }
-    const pageId = await createLeadPage(env, lead);
+    const uploaded = [];
+    for (const attachment of submission.attachments || []) {
+      uploaded.push(await uploadLeadAttachment(env, attachment));
+    }
+    const pageId = await createLeadPage(env, lead, uploaded);
     if (env.AUTO_SCREEN === 'true') {
       ctx.waitUntil(autoScreen(env, pageId, lead).catch((e) => console.error('autoScreen', e.message)));
     }
