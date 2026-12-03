@@ -222,7 +222,9 @@
         </div>
       </fieldset>
 
-      <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true" hidden></section>
+      <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true">
+        <p class="note">Enter a project description to see an estimate. Timeline is optional.</p>
+      </section>
 
       <div class="hp" aria-hidden="true">
         <label>Leave this field empty <input type="text" name="nickname" tabindex="-1" autocomplete="off"></label>
@@ -308,7 +310,7 @@
   }
 
   function estimateRequestKey() {
-    return JSON.stringify({ project: value('project'), timeline: value('timeline'), included: checked(), budget: value('budget') });
+    return JSON.stringify({ project: value('project'), timeline: value('timeline') || 'Flexible', included: checked(), budget: value('budget') });
   }
 
   function showEstimateLoading() {
@@ -332,7 +334,9 @@
     price.textContent = '$' + Math.round(data.priceLow).toLocaleString('en-US') + '–$' + Math.round(data.priceHigh).toLocaleString('en-US') + ' USD';
     var note = document.createElement('p');
     note.className = 'note';
-    note.textContent = 'A guide based on your project details. We’ll confirm the final price with you.';
+    note.textContent = value('timeline')
+      ? 'A guide based on your project details. We’ll confirm the final price with you.'
+      : 'Assumes a flexible timeline. We’ll confirm the final price with you.';
     estimateBox.appendChild(heading);
     estimateBox.appendChild(price);
     estimateBox.appendChild(note);
@@ -342,7 +346,7 @@
   var estimateStarted = false;
   var estimateTimer;
   function scheduleEstimate() {
-    if (value('project').length < 10 || !value('timeline')) return;
+    if (value('project').length < 10) return;
     window.clearTimeout(estimateTimer);
     estimateTimer = window.setTimeout(function () {
       var key = estimateRequestKey();
@@ -359,6 +363,7 @@
         })
         .catch(function () {
           if (key !== estimateRequestKey()) return;
+          lastEstimateKey = '';
           estimateBox.textContent = '';
           estimateBox.removeAttribute('aria-busy');
           var status = document.createElement('p');
