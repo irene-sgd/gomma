@@ -27,6 +27,9 @@
   body { margin: 0; padding: 8px; min-height: 100vh; background: var(--bg-base); color: var(--text); font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--text); color: var(--bg-base); }
   a { color: inherit; }
+  .meeting-link { display: inline-block; font-weight: 700; text-underline-offset: 4px; }
+  .meeting-link:hover { color: var(--text-subdued); }
+  .meeting-link:focus-visible { outline: 3px solid var(--text); outline-offset: 4px; border-radius: 2px; }
 
   .shell { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 8px; max-width: 1200px; margin: 0 auto; align-items: start; }
   .panel { background: var(--bg-elevated); border-radius: 8px; padding: 40px; }
@@ -130,7 +133,7 @@
     <div>
       <h1>Get a quote</h1>
       <p class="lede">Tell us about your project and we'll be in touch.</p>
-      <a class="btn btn-outline" id="book-intro" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
+      <a class="meeting-link" id="book-intro" href="https://calendly.com/irene-sgd/15-minute-meeting" target="_blank" rel="noopener">Book a 15-minute meeting</a>
     </div>
   </aside>
 
@@ -310,14 +313,12 @@
     alertBox.hidden = true;
 
     var firstInvalid = null;
-    var count = 0;
     FIELDS.forEach(function (name) {
       var message = problem(name, value(name));
       setError(name, message);
-      if (message) { count++; firstInvalid = firstInvalid || name; }
+      if (message) firstInvalid = firstInvalid || name;
     });
     if (firstInvalid) {
-      showAlert(count === 1 ? 'One field needs your attention.' : count + ' fields need your attention.');
       form.elements[firstInvalid].focus();
       return;
     }
