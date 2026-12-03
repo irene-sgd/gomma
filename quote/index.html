@@ -76,6 +76,14 @@
   :root { --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.2 16.6 4.9 12.3l1.4-1.4 2.9 2.9 8.5-8.5 1.4 1.4z'/%3E%3C/svg%3E"); }
 
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .estimate { margin: 4px 0 32px; padding: 20px 0; border-top: 1px solid var(--bg-tinted); border-bottom: 1px solid var(--bg-tinted); }
+  .estimate[hidden] { display: none; }
+  .estimate h2 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+  .estimate .price { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; }
+  .estimate .note, .estimate .status { margin: 8px 0 0; color: var(--text-subdued); font-size: 14px; }
+  .estimate[aria-busy="true"] .status { display: inline-flex; align-items: center; gap: 8px; }
+  .estimate[aria-busy="true"] .status::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--bg-tinted); border-top-color: var(--text); border-radius: 50%; animation: spin 700ms linear infinite; }
+
   .alert { margin: 0 0 24px; padding: 14px 16px; border-radius: 8px; background: var(--bg-highlight); font-size: 14px; font-weight: 700; display: flex; gap: 10px; }
   .alert svg { flex: none; width: 16px; height: 16px; margin-top: 3px; fill: var(--negative); }
   .alert[hidden] { display: none; }
@@ -214,6 +222,8 @@
         </div>
       </fieldset>
 
+      <section class="estimate" id="estimate" aria-live="polite" aria-atomic="true" hidden></section>
+
       <div class="hp" aria-hidden="true">
         <label>Leave this field empty <input type="text" name="nickname" tabindex="-1" autocomplete="off"></label>
       </div>
@@ -241,6 +251,7 @@
   var CALENDLY = 'https://calendly.com/irene-sgd/15-minute-meeting';
   var form = document.getElementById('quote-form');
   var submit = document.getElementById('submit');
+  var estimateBox = document.getElementById('estimate');
   var alertBox = document.getElementById('form-alert');
   var alertText = document.getElementById('form-alert-text');
   var ERROR_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3.5h1.5v4.5h-1.5V4.5zM8 12.75a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>';
@@ -295,6 +306,75 @@
   function post(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   }
+
+  function estimateRequestKey() {
+    return JSON.stringify({ project: value('project'), timeline: value('timeline'), included: checked(), budget: value('budget') });
+  }
+
+  function showEstimateLoading() {
+    estimateBox.textContent = '';
+    var status = document.createElement('p');
+    status.className = 'status';
+    status.setAttribute('role', 'status');
+    status.textContent = 'Calculating an estimate…';
+    estimateBox.appendChild(status);
+    estimateBox.setAttribute('aria-busy', 'true');
+    estimateBox.hidden = false;
+  }
+
+  function showEstimate(data) {
+    estimateBox.textContent = '';
+    estimateBox.removeAttribute('aria-busy');
+    var heading = document.createElement('h2');
+    heading.textContent = 'Indicative price';
+    var price = document.createElement('p');
+    price.className = 'price';
+    price.textContent = '$' + Math.round(data.priceLow).toLocaleString('en-US') + '–$' + Math.round(data.priceHigh).toLocaleString('en-US') + ' USD';
+    var note = document.createElement('p');
+    note.className = 'note';
+    note.textContent = 'A guide based on your project details. We’ll confirm the final price with you.';
+    estimateBox.appendChild(heading);
+    estimateBox.appendChild(price);
+    estimateBox.appendChild(note);
+  }
+
+  var lastEstimateKey = '';
+  var estimateStarted = false;
+  var estimateTimer;
+  function scheduleEstimate() {
+    if (value('project').length < 10 || !value('timeline')) return;
+    window.clearTimeout(estimateTimer);
+    estimateTimer = window.setTimeout(function () {
+      var key = estimateRequestKey();
+      if (key === lastEstimateKey) return;
+      lastEstimateKey = key;
+      estimateStarted = true;
+      showEstimateLoading();
+      post('estimate', JSON.parse(key))
+        .then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (!res.ok || !data.estimate) throw new Error('estimate_unavailable');
+            if (key === estimateRequestKey()) showEstimate(data.estimate);
+          });
+        })
+        .catch(function () {
+          if (key !== estimateRequestKey()) return;
+          estimateBox.textContent = '';
+          estimateBox.removeAttribute('aria-busy');
+          var status = document.createElement('p');
+          status.className = 'status';
+          status.textContent = 'Estimate unavailable right now. You can still send your details.';
+          estimateBox.appendChild(status);
+        });
+    }, 450);
+  }
+
+  form.elements.project.addEventListener('blur', scheduleEstimate);
+  form.elements.timeline.addEventListener('change', scheduleEstimate);
+  ['budget'].forEach(function (name) { form.elements[name].addEventListener('change', function () { if (estimateStarted) scheduleEstimate(); }); });
+  form.querySelectorAll('input[name="included"]').forEach(function (input) {
+    input.addEventListener('change', function () { if (estimateStarted) scheduleEstimate(); });
+  });
 
   function finish(name, email) {
     form.hidden = true;
