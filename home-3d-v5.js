@@ -35,10 +35,10 @@ if (renderer) {
 
   const lightBand = context.createLinearGradient(0, 130, 0, 380);
   lightBand.addColorStop(0, "rgba(255,255,255,0)");
-  lightBand.addColorStop(0.38, "rgba(255,255,255,.82)");
-  lightBand.addColorStop(0.46, "rgba(137,255,242,.55)");
-  lightBand.addColorStop(0.54, "rgba(255,112,229,.7)");
-  lightBand.addColorStop(0.63, "rgba(255,255,255,.26)");
+  lightBand.addColorStop(0.38, "rgba(255,255,255,.34)");
+  lightBand.addColorStop(0.46, "rgba(137,255,242,.46)");
+  lightBand.addColorStop(0.54, "rgba(255,112,229,.5)");
+  lightBand.addColorStop(0.63, "rgba(255,255,255,.12)");
   lightBand.addColorStop(1, "rgba(255,255,255,0)");
   context.fillStyle = lightBand;
   context.fillRect(0, 130, 1024, 250);
@@ -50,9 +50,9 @@ if (renderer) {
     context.fillStyle = glow;
     context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   };
-  paintLight(175, 245, 190, "rgba(14, 234, 255, .95)");
-  paintLight(790, 230, 220, "rgba(255, 34, 189, .9)");
-  paintLight(500, 260, 150, "rgba(255, 215, 90, .65)");
+  paintLight(175, 245, 190, "rgba(14, 234, 255, .62)");
+  paintLight(790, 230, 220, "rgba(255, 34, 189, .58)");
+  paintLight(500, 260, 150, "rgba(255, 215, 90, .35)");
 
   const environment = new THREE.CanvasTexture(environmentCanvas);
   environment.mapping = THREE.EquirectangularReflectionMapping;
@@ -63,27 +63,33 @@ if (renderer) {
   scene.add(sculpture);
 
   const material = new THREE.MeshPhysicalMaterial({
-    color: 0xece8ff,
-    metalness: 0.82,
-    roughness: 0.2,
-    clearcoat: 1,
-    clearcoatRoughness: 0.12,
-    iridescence: 1,
+    color: 0xd8f8ff,
+    metalness: 0.02,
+    roughness: 0.055,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+    transmission: 0.9,
+    thickness: 0.42,
+    ior: 1.22,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.04,
+    iridescence: 0.72,
     iridescenceIOR: 1.32,
-    iridescenceThicknessRange: [120, 820],
-    envMapIntensity: 1.45,
+    iridescenceThicknessRange: [100, 500],
+    envMapIntensity: 1.35,
   });
   const geometry = new THREE.TorusKnotGeometry(1.04, 0.34, 420, 48, 2, 5);
   const knot = new THREE.Mesh(geometry, material);
   sculpture.add(knot);
 
-  const keyLight = new THREE.DirectionalLight(0xfff5fc, 2.6);
+  const keyLight = new THREE.DirectionalLight(0xfff5fc, 1.5);
   keyLight.position.set(-3.5, 3.5, 5);
   scene.add(keyLight);
-  const cyanLight = new THREE.PointLight(0x2de8ff, 28, 9);
+  const cyanLight = new THREE.PointLight(0x2de8ff, 13, 9);
   cyanLight.position.set(3, -1.5, 2.5);
   scene.add(cyanLight);
-  const violetLight = new THREE.PointLight(0xb632ff, 22, 8);
+  const violetLight = new THREE.PointLight(0xb632ff, 10, 8);
   violetLight.position.set(-3, 1, -1.5);
   scene.add(violetLight);
 
@@ -106,7 +112,7 @@ if (renderer) {
     camera.aspect = width / height;
     camera.position.z = width < 700 ? 6.3 : 5.3;
     camera.updateProjectionMatrix();
-    sculpture.scale.setScalar(width < 700 ? 0.68 : 0.72);
+    sculpture.scale.setScalar(width < 700 ? 0.52 : 0.72);
     renderer.render(scene, camera);
   }
 
