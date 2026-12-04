@@ -106,7 +106,7 @@ if (renderer) {
     camera.aspect = width / height;
     camera.position.z = width < 700 ? 6.3 : 5.3;
     camera.updateProjectionMatrix();
-    sculpture.scale.setScalar(width < 700 ? 0.78 : 1);
+    sculpture.scale.setScalar(width < 700 ? 0.68 : 0.72);
     renderer.render(scene, camera);
   }
 
