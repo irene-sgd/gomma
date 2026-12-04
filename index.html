@@ -6,7 +6,19 @@
 <title>GOMMA — Creative Studio</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0a0a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  html, body { width: 100%; min-height: 100%; background: #0a0a0a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+  main { width: calc(100% - 80px); margin: 120px auto 72px; padding-left: 24px; }
+  .work-grid { columns: 4; column-gap: 12px; }
+  .project-preview { position: relative; display: inline-block; vertical-align: top; width: 100%; aspect-ratio: 1.05; margin-bottom: 12px; padding: 8px; background: #dedede; overflow: hidden; break-inside: avoid; }
+  .project-preview iframe { position: absolute; top: 8px; left: 8px; display: block; width: 900px; height: 860px; border: 0; pointer-events: none; transform-origin: top left; }
+
+  @media (max-width: 1100px) { .work-grid { columns: 3; } }
+  @media (max-width: 700px) {
+    main { width: calc(100% - 32px); margin: 84px auto 32px; padding-left: 0; }
+    .work-grid { columns: 2; gap: 8px; }
+  }
+  @media (max-width: 460px) { .work-grid { columns: 1; } }
 
   #ui {
     position: fixed;
@@ -94,6 +106,19 @@
     </nav>
   </div>
 </div>
+
+<main class="work-grid" aria-label="Work">
+  <div class="project-preview" role="img" aria-label="Rodex brand identity preview">
+    <iframe src="/rodex/preview.html" title="Rodex brand identity preview" loading="eager" tabindex="-1" aria-hidden="true"></iframe>
+  </div>
+</main>
+<script>
+  const preview = document.querySelector('.project-preview');
+  const frame = preview.querySelector('iframe');
+  new ResizeObserver(() => {
+    frame.style.transform = `scale(${(preview.clientWidth - 16) / 900})`;
+  }).observe(preview);
+</script>
 
 </body>
 </html>
