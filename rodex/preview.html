@@ -12,18 +12,18 @@
     --page: transparent;
     --ink: #2A2A2A;
     --ink-pale: rgba(42, 42, 42, 0.2);
-    --box: rgba(250, 250, 250, 0.2);            /* translucent construction boxes over the glass surface */
+    --box: #B8BCC4;
     --orange: #FE4F01;
     --orange-pale: rgba(254, 79, 1, 0.2);
-    --grey: transparent;
-    --ideation: transparent;
+    --grey: #DAE0EA;
+    --ideation: #DBE1EB;
     --white: #FFFFFF;
     --gap: 12px;
     --radius-sm: 4px;
   }
   html, body { margin: 0; width: 900px; height: 860px; overflow: hidden; background: var(--page); }
   body { padding: 0; }
-  .board { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 32% 34% 34%; gap: 12px; width: 900px; height: 860px; overflow: hidden; }
+  .board { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 32fr 34fr 34fr; gap: 12px; width: 900px; height: 860px; overflow: hidden; }
   .board > :nth-child(1) { grid-column: 1; grid-row: 2; }
   .board > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
   .board > :nth-child(3) { grid-column: 2; grid-row: 2 / 4; }
@@ -61,7 +61,7 @@
 
   <!-- Ideation: containers to connection -->
   <figure class="tile">
-    <svg id="ideation" style="--ink:#fafafa;--ink-pale:rgba(250,250,250,.2)" viewBox="0 0 1440 1024" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rodex mark: one container becomes five, then a vector path connects them into the mark">
+    <svg id="ideation" viewBox="0 0 1440 1024" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rodex mark: one container becomes five, then a vector path connects them into the mark">
       <rect width="1440" height="1024" fill="var(--ideation)"/>
       <g transform="translate(530 321) scale(1.5)">
         <path id="i-connector" transform="translate(0 0.018)" fill="var(--ink)"
@@ -81,7 +81,7 @@
         <rect class="i-box i-corner" id="i-box-br" x="177" y="178" width="76" height="76" fill="var(--box)"/>
         <g id="i-construction"></g>
       </g>
-      <g font-family="'Red Hat Mono', ui-monospace, monospace" font-size="16" letter-spacing="0.02em" fill="#a1a1aa" text-anchor="middle">
+      <g font-family="'Red Hat Mono', ui-monospace, monospace" font-size="16" letter-spacing="0.02em" fill="#55585E" text-anchor="middle">
         <text id="i-label-containers" x="720" y="760">Containers</text>
         <text id="i-label-connection" x="720" y="760">Connection</text>
       </g>
@@ -93,7 +93,7 @@
     <div class="surface">
       <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="1600" height="800" fill="var(--grey)"/>
-        <use href="#rodex" x="270" y="292" width="1060" height="215" style="--letters: var(--white); --tile: var(--orange)"/>
+        <use href="#rodex" x="270" y="292" width="1060" height="215" style="--letters: var(--ink); --tile: var(--orange)"/>
       </svg>
     </div>
     <div class="surface v-wipe">
@@ -111,7 +111,7 @@
     <div class="surface v-wipe">
       <svg viewBox="0 0 1600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect width="1600" height="800" fill="var(--grey)"/>
-        <use href="#rodex" x="270" y="292" width="1060" height="215" style="--letters: var(--white); --tile: var(--orange)"/>
+        <use href="#rodex" x="270" y="292" width="1060" height="215" style="--letters: var(--ink); --tile: var(--orange)"/>
       </svg>
     </div>
   </figure>
@@ -130,7 +130,7 @@
 
   <!-- Icons story -->
   <figure class="tile">
-    <svg id="icons" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rodex icons: circuit, container and percent, drawn line by line">
+    <svg id="icons" viewBox="240 380 500 340" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rodex icons: circuit, container and percent, drawn line by line">
       <rect width="1080" height="1920" fill="var(--orange)"/>
       <g fill="none" stroke="var(--white)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
         <g transform="translate(405.5 406.5) scale(1.12)">
@@ -255,7 +255,7 @@
       gsap.set(["#i-label-containers", "#i-label-connection"], { opacity: 0, y: 10 });
 
       const DRAW = 2.4;
-      const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+      const tl = gsap.timeline();
       tl.to("#i-box-c", { opacity: 1, scale: 1, duration: 0.8, ease: "expo.out" }, 0.3)
         .to(corners, { opacity: 1, duration: 0.25, ease: "none" }, 1.1)
         .to(corners, { x: 0, y: 0, duration: 1.0, ease: "expo.inOut" }, 1.1)
@@ -285,8 +285,7 @@
         .to(["#i-tl-pale", "#i-br-pale"], { opacity: 1, duration: 0.45, ease: "power2.inOut" }, "fill")
         .to(["#i-box-tl", "#i-box-br"], { opacity: 0, duration: 0.45, ease: "power2.inOut" }, "fill")
         .to(construction, { opacity: 0, duration: 0.4, ease: "power1.in" }, "fill+=0.35")
-        .to(["#i-tl", "#i-br"], { opacity: 1, duration: 0.6, ease: "power2.inOut" }, "fill+=0.7")
-        .to(["#i-connector", "#i-tl", "#i-br", "#i-tl-pale", "#i-br-pale", "#i-label-connection"], { opacity: 0, duration: 0.5, ease: "power2.in" }, "+=1.8");
+        .to(["#i-tl", "#i-br"], { opacity: 1, duration: 0.6, ease: "power2.inOut" }, "fill+=0.7");
       return () => tl.kill();
     });
 
@@ -318,13 +317,10 @@
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       lines.forEach((l) => { const len = l.getTotalLength(); gsap.set(l, { strokeDasharray: len, strokeDashoffset: len }); });
       gsap.set(".ic-dot", { scale: 0, transformOrigin: "50% 50%" });
-      const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.3 });
+      const tl = gsap.timeline();
       tl.to(".ic-dot.ic-start", { scale: 1, duration: 0.7, ease: "expo.out" }, 0.2)
         .to(lines, { strokeDashoffset: 0, duration: 1.3, ease: "expo.inOut" }, 0.5)
-        .to(".ic-dot.ic-end", { scale: 1, duration: 0.7, ease: "expo.out" }, 1.6)
-        .to([".ic-dot", ...lines], { opacity: 0, duration: 0.5, ease: "power2.in" }, "+=1.6")
-        .set(".ic-dot", { scale: 0, opacity: 1 })
-        .set(lines, { opacity: 1, strokeDashoffset: (i, l) => l.getTotalLength() });
+        .to(".ic-dot.ic-end", { scale: 1, duration: 0.7, ease: "expo.out" }, 1.6);
       return () => tl.kill();
     });
   })();
