@@ -34,6 +34,7 @@
   .price small { font-size: 16px; letter-spacing: 0; color: var(--text-subdued); font-weight: 700; }
   .card p { margin: 0; color: var(--text-subdued); max-width: 44ch; }
   .card .price { color: var(--text); }
+  .card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-subdued); }
 
   .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   .list li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -41,8 +42,10 @@
   .list .v { color: var(--text-subdued); text-align: right; }
   .note { margin: 16px 0 0; font-size: 14px; color: var(--text-subdued); max-width: 62ch; }
 
-  .terms-detail summary { cursor: pointer; font-size: 24px; line-height: 1.25; font-weight: 700; }
-  .terms-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+  .disclosure summary { cursor: pointer; font-size: 24px; line-height: 1.25; font-weight: 700; }
+  .disclosure summary:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; }
+  .disclosure[open] summary { margin-bottom: 24px; }
+  .terms-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .terms-content h3 { margin-bottom: 8px; }
   .terms-content p { margin: 0; color: var(--text-subdued); }
   .terms-content section { display: grid; align-content: start; gap: 20px; }
@@ -80,16 +83,27 @@
       <div class="card">
         <h2 class="rate-title">Project</h2>
         <p class="price">$65 <small>per hour</small></p>
+        <ul>
+          <li>2 revision rounds included</li>
+          <li>50% to start, 50% on delivery</li>
+          <li>Quote valid for 30 days</li>
+        </ul>
       </div>
       <div class="card">
         <h2 class="rate-title">Retainer</h2>
         <p class="price"><small>from</small> $50 <small>per hour</small></p>
+        <ul>
+          <li>Invoiced on the 25th, due within 7 days</li>
+          <li>Extra hours with approval</li>
+          <li>Unused hours do not roll over</li>
+          <li>30 days' written notice to end</li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="surcharges">
-    <h2 id="surcharges">Surcharges</h2>
+  <details class="panel disclosure" open>
+    <summary>Surcharges</summary>
     <ul class="list">
       <li><span class="k">Under 5 working days</span><span class="v">+30%</span></li>
       <li><span class="k">Same day</span><span class="v">+50%</span></li>
@@ -97,9 +111,9 @@
       <li><span class="k">Beyond agreed hours</span><span class="v">+35%</span></li>
     </ul>
     <p class="note">Only the highest applicable surcharge applies.</p>
-  </section>
+  </details>
 
-  <details class="panel terms-detail">
+  <details class="panel disclosure">
     <summary>Terms</summary>
     <div class="terms-content">
       <section aria-label="Scope and payment terms">
