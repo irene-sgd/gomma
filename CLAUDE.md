@@ -18,6 +18,9 @@ Every surface is a pair: `--surface`, `--ink` and `--ink-soft`, set by `data-pai
 ## Other rules
 
 - No borders or shadows on surfaces. Separation is a fill step and an 8px gap. The only border is the outline on secondary actions (`border-essential`).
+- Before changing a layout, identify the page ground, outer container, and artwork or content surfaces. Keep artwork colors and internal composition distinct from the container that presents it.
+- Check the applicable surface pair, spacing token, and radius in this design system before choosing values. Use the documented 8px separation between surfaces; if a different value is needed, state the specific reason before changing it.
+- Preview the actual page at desktop and narrow widths before publishing. Inspect surface hierarchy, padding, cropping, and legibility; correct mismatches before calling the work finished.
 - Decoration (sheen, arcs, decorative lines) is only for one highlight surface per view: a brand pair or its vivid pair, never both. It sits at the top of the page content, under the navbar and above the page header. The decor is a shader (`lib/decor-shader.ts`, `react/decor-shader.tsx`): a subtle mesh gradient drifting between `--decor-a` and `--decor-b` (the brand's two vivid fills), with exact ribbon lines on top, composited with `mix-blend-screen`. Never radial or conic gradients. It draws one static frame under `prefers-reduced-motion`, and falls back to the SVG decor without WebGL2. One shader canvas per view; nothing else in the chrome animates.
 - Typography is two weights, 400 and 700, in the project's typeface (`--font-ui`). Hierarchy comes from size and weight, not color.
 - Controls are pills (`rounded-full`). Containers are 8px (`rounded-lg`).
