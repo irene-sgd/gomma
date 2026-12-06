@@ -42,17 +42,23 @@
   .list .v { color: var(--text-subdued); text-align: right; }
   .note { margin: 16px 0 0; font-size: 14px; color: var(--text-subdued); max-width: 62ch; }
 
-  .disclosure summary { cursor: pointer; font-size: 24px; line-height: 1.25; font-weight: 700; }
+  .disclosure summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); cursor: pointer; list-style: none; font-size: 24px; line-height: 1.25; font-weight: 700; }
+  .disclosure summary::-webkit-details-marker { display: none; }
+  .disclosure summary::marker { content: ""; }
   .disclosure summary:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; }
+  .disclosure-summary-copy { display: flex; flex-direction: column; gap: var(--space-1); }
+  .disclosure-summary-copy small { color: var(--text-subdued); font-size: 14px; line-height: 1.4; font-weight: 400; }
+  .disclosure summary svg { flex: none; width: 24px; height: 24px; }
+  .disclosure[open] .icon-vertical { opacity: 0; }
   .disclosure[open] summary { margin-bottom: 24px; }
-  .terms-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .terms-content h3 { margin-bottom: 8px; }
-  .terms-content p { margin: 0; color: var(--text-subdued); }
-  .terms-content section { display: grid; align-content: start; gap: 20px; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .detail-grid h3 { margin-bottom: 8px; }
+  .detail-grid p { margin: 0; color: var(--text-subdued); }
+  .detail-grid section { display: grid; align-content: start; gap: 20px; }
   @media (max-width: 900px) {
     .panel { padding: 24px 16px; }
     .rate-section { padding: 0 16px 24px; }
-    .cards, .terms-content { grid-template-columns: minmax(0, 1fr); }
+    .cards, .detail-grid { grid-template-columns: minmax(0, 1fr); }
     .list li { flex-direction: column; gap: 4px; }
     .list .v { text-align: left; }
   }
@@ -85,7 +91,6 @@
         <p class="price">$65 <small>per hour</small></p>
         <ul>
           <li>2 revision rounds included</li>
-          <li>50% to start, 50% on delivery</li>
           <li>Quote valid for 30 days</li>
         </ul>
       </div>
@@ -93,7 +98,6 @@
         <h2 class="rate-title">Retainer</h2>
         <p class="price"><small>from</small> $50 <small>per hour</small></p>
         <ul>
-          <li>Invoiced on the 25th, due within 7 days</li>
           <li>Extra hours with approval</li>
           <li>Unused hours do not roll over</li>
           <li>30 days' written notice to end</li>
@@ -102,8 +106,22 @@
     </div>
   </section>
 
+  <details class="panel disclosure">
+    <summary><span class="disclosure-summary-copy"><span>Payment</span><small>All work · Invoiced on the 25th, due within 7 days</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="icon-vertical" d="M12 5v14"/></svg></summary>
+    <div class="detail-grid">
+      <section aria-label="Invoices and project payments">
+        <div><h3>Currency</h3><p>Invoices are in USD; clients cover transfer fees.</p></div>
+        <div><h3>Projects</h3><p>50% deposit to start, 50% on delivery. The deposit is non-refundable. On cancellation, work beyond the deposit is billed at the project rate.</p></div>
+      </section>
+      <section aria-label="Late and disputed invoices">
+        <div><h3>Late payment</h3><p>1.5% monthly fee from the first overdue day. Reminder at 7 days; work pauses at 14 days; retainers suspend at 30 days.</p></div>
+        <div><h3>Corrections and disputes</h3><p>Corrected invoices receive a new due date and no late fee on the corrected amount. Raise invoice disputes within 7 days. Pay undisputed amounts on time; we review the rest within 5 working days.</p></div>
+      </section>
+    </div>
+  </details>
+
   <details class="panel disclosure" open>
-    <summary>Surcharges</summary>
+    <summary><span>Surcharges</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="icon-vertical" d="M12 5v14"/></svg></summary>
     <ul class="list">
       <li><span class="k">Under 5 working days</span><span class="v">+30%</span></li>
       <li><span class="k">Same day</span><span class="v">+50%</span></li>
@@ -114,19 +132,16 @@
   </details>
 
   <details class="panel disclosure">
-    <summary>Terms</summary>
-    <div class="terms-content">
-      <section aria-label="Scope and payment terms">
-        <div><h3>Projects</h3><p>50% deposit to start; balance due within 7 days of delivery. Deposit is non-refundable. On cancellation, work beyond the deposit is billed at the project rate. Quotes are valid for 30 days.</p></div>
+    <summary><span>Terms</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="icon-vertical" d="M12 5v14"/></svg></summary>
+    <div class="detail-grid">
+      <section aria-label="Project and retainer terms">
         <div><h3>Revisions and scope</h3><p>Two rounds per deliverable; additional rounds at $50/hour. Scope is agreed up front; changes are quoted and approved before work starts.</p></div>
-        <div><h3>Retainers</h3><p>Monthly block of hours at the agreed rate. Invoiced on the 25th, due within 7 days. Extra hours at the base rate, with approval. Unused hours do not roll over. End at any time with 30 days' written notice.</p></div>
-        <div><h3>Late payment</h3><p>1.5% monthly fee from the first overdue day. Reminder at 7 days; work pauses at 14 days; retainers suspend at 30 days.</p></div>
-        <div><h3>Currency and rates</h3><p>Invoices are in USD; client covers transfer fees. Rates are reviewed annually with 30 days' written notice of increases.</p></div>
+        <div><h3>Retainers</h3><p>Monthly block of hours at the agreed rate. Extra hours at the base rate, with approval. Unused hours do not roll over. End at any time with 30 days' written notice.</p></div>
+        <div><h3>Rate changes</h3><p>Rates are reviewed annually with 30 days' written notice of increases.</p></div>
       </section>
       <section aria-label="Delivery and ownership terms">
         <div><h3>Delays</h3><p>Client delays move deadlines by the same number of days. For studio-caused delays, we notify you with a revised date and credit 5% per week, up to 20% of the affected deliverable's fee.</p></div>
-        <div><h3>Errors and invoices</h3><p>We fix errors in our work free of charge. Corrected invoices receive a new due date and no late fee on the corrected amount.</p></div>
-        <div><h3>Disputes</h3><p>Raise invoice disputes within 7 days. Pay undisputed amounts on time; we review the rest within 5 working days.</p></div>
+        <div><h3>Errors</h3><p>We fix errors in our work free of charge.</p></div>
         <div><h3>Ownership</h3><p>Rights transfer on full payment. We may show completed work in our portfolio unless agreed otherwise in writing.</p></div>
       </section>
     </div>

@@ -1,0 +1,45 @@
+# Work navigation and content model
+
+## What the homepage is
+
+The homepage is the **work library**. A work type is one view of that library. People scroll down through the published work in the selected type. Horizontal movement changes type; opening a work card goes to that work's own page. Those are three different levels of navigation.
+
+Today there is only one published preview, Rodex. The homepage has no additional work below the fold, no work link, and no type switcher. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
+
+## Navigation behavior when the library grows
+
+| Action | Behavior |
+| --- | --- |
+| Scroll down | Native document scroll reveals more cards in the current work type. The grid keeps its visual rhythm and may include text cards where the work needs them. |
+| Change type | Visible type names select another view. On touch, a horizontal swipe within the bounded work area may do the same. A swipe is an additional route, never the only route. |
+| Open work | The whole card is a link with a useful accessible name. It opens a stable work URL. Browser Back returns to the library and its selected type. |
+| Share or reload | The selected type has a stable URL, such as `/?type=identity` or `/work/identity/`. Avoid a selection that exists only in JavaScript memory. |
+
+The vertical page must keep its normal touch scroll. A horizontal gesture should change type only when its horizontal intent is clear, starting in the work region; it must not capture diagonal or vertical scrolling. Do not make the whole page a sideways carousel. On desktop, type names and optional previous/next controls provide an obvious route. Use a visible selected state, keyboard focus, and left/right arrow behavior if the type names are implemented as tabs. Keep the selected type and scroll position when returning from a work page; reset to the top when changing types deliberately, so the new view does not open halfway down. Respect reduced motion. Do not auto-advance types.
+
+This follows [WAI's tabs keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) and its guidance that horizontal tabs leave up/down arrows to browser scrolling. [WAI's carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) also calls for explicit previous/next controls when content rotates. The swipe rule is a design recommendation for this page, informed by those patterns and by the need to preserve native vertical scrolling.
+
+## Content structure
+
+| Collection | Core fields | Relationship and purpose |
+| --- | --- | --- |
+| `work_types` | `id`, `slug`, `name`, `sort_order`, `status` | The library's selectable views. Publish a type only when it contains published work. Names are editorial choices, not inferred from asset filenames. |
+| `works` | `id`, `slug`, `title`, `status`, `published_at`, `sort_order`, `cover_asset_id`, `card_layout`, optional `summary` | One project and one detail route. Rodex is one work, regardless of how many artwork pieces it contains. `card_layout` selects an approved composition; it does not store arbitrary CSS. |
+| `work_type_memberships` | `work_id`, `type_id`, `sort_order` | Lets one work appear in multiple types without duplicating its content. The order can differ by type. If a work will always have one type, simplify to `works.type_id`. |
+| `assets` | `id`, `kind`, `source`, `alt`, `width`, `height`, optional `poster`, `focal_point`, `credit` | Original images, video, or authored animation. The source is a managed file or versioned local artifact. `alt` can be empty only when the image is decorative and nearby text supplies the meaning. |
+| `work_blocks` | `id`, `work_id`, `kind`, `sort_order`, optional `asset_id`, `text`, `layout_variant`, `aspect_ratio` | Ordered visual or text pieces on a work page. Supports Rodex's logo, mark, construction, and photographic application as distinct pieces without making them separate projects. |
+
+Use unique slugs for types and works, and an explicit publication state: `draft`, `review`, `published`, `archived`. Only published works and assets render publicly. Unpublishing a work removes it from the library without deleting the record. Validate that a published work has a title, slug, type membership, cover, and meaningful asset descriptions. The public build should create the library and detail routes from these records, with image sizes and posters available before rendering to prevent layout shifts.
+
+The [Sanity schema model](https://www.sanity.io/docs/apis-and-sdks/introduction-to-schemas) supports typed documents and references, while its [sort-order guidance](https://www.sanity.io/docs/studio/sort-orders) shows why editorial order should be explicit. This model is vendor-neutral: it can start as versioned content files in this repository and later map to a headless CMS. The existing Cloudflare `FINANCE_DB` and `LEDGER_DB` are for private finance and should remain separate from the public work content.
+
+## First content entry
+
+Rodex should be **one** `works` record. Its card keeps the current authored animation from `/rodex/preview.html`, and its detail blocks should reference the studio's own assets. The [Rodex case study in Notion](https://app.notion.com/p/4017286d055f81fb8890fd895b532c6e) supplies editorial background, including the “Trade confidently” idea and the mark's shipping-container rationale; it is not a reason to copy the live rodex.ai site. The work-type name, finished detail route, and final block order remain editorial decisions. Do not invent further work entries to fill the grid.
+
+## Build sequence
+
+1. Decide the first real type name and the Rodex detail route; curate the studio-owned assets for its blocks.
+2. Move the hardcoded Rodex card into the content model and make the card link to the detail route.
+3. Add additional published work or types. Show type navigation only when there are at least two populated types; allow vertical scrolling when there is more content than fits the viewport.
+4. Test touch scrolling in both axes, keyboard access, browser Back, direct URLs, narrow and desktop grids, and reduced motion before publishing the navigation.
