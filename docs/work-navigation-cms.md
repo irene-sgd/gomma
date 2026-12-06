@@ -4,7 +4,7 @@
 
 The homepage is the **work library**. A work type is one view of that library. People scroll down through the published work in the selected type. Horizontal movement changes type; opening a work card goes to that work's own page. Those are three different levels of navigation.
 
-Today there is only one published preview, Rodex. The homepage has no additional work below the fold, no work link, and no type switcher. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
+Today there is only one published preview, Rodex. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Both views contain the same single Rodex work record. The homepage has no additional work below the fold or work-detail link. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
 
 ## Navigation behavior when the library grows
 
@@ -35,11 +35,11 @@ The [Sanity schema model](https://www.sanity.io/docs/apis-and-sdks/introduction-
 
 ## First content entry
 
-Rodex should be **one** `works` record. Its card keeps the current authored animation from `/rodex/preview.html`, and its detail blocks should reference the studio's own assets. The [Rodex case study in Notion](https://app.notion.com/p/4017286d055f81fb8890fd895b532c6e) supplies editorial background, including the “Trade confidently” idea and the mark's shipping-container rationale; it is not a reason to copy the live rodex.ai site. The work-type name, finished detail route, and final block order remain editorial decisions. Do not invent further work entries to fill the grid.
+Rodex is **one** `works` record in [`work/content.js`](../work/content.js), with membership in both Brand identity and Logo design. Its card keeps the current authored animation from `/rodex/preview.html`, and its eventual detail blocks should reference the studio's own assets. The [Rodex case study in Notion](https://app.notion.com/p/4017286d055f81fb8890fd895b532c6e) supplies the scope and editorial background, including the “Trade confidently” idea and the mark's shipping-container rationale; it is not a reason to copy the live rodex.ai site. The finished detail route and final block order remain editorial decisions. Do not invent further work entries to fill the grid.
 
 ## Build sequence
 
-1. Decide the first real type name and the Rodex detail route; curate the studio-owned assets for its blocks.
-2. Move the hardcoded Rodex card into the content model and make the card link to the detail route.
-3. Add additional published work or types. Show type navigation only when there are at least two populated types; allow vertical scrolling when there is more content than fits the viewport.
+1. Curate the studio-owned assets for Rodex's blocks and decide its detail route.
+2. Build the detail page and make the library card link to it.
+3. Add additional published work or types. The two populated type views are already navigable; vertical scrolling works naturally as content grows.
 4. Test touch scrolling in both axes, keyboard access, browser Back, direct URLs, narrow and desktop grids, and reduced motion before publishing the navigation.

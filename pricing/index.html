@@ -46,8 +46,6 @@
   .disclosure summary::-webkit-details-marker { display: none; }
   .disclosure summary::marker { content: ""; }
   .disclosure summary:focus-visible { outline: 3px solid var(--text); outline-offset: 6px; }
-  .disclosure-summary-copy { display: flex; flex-direction: column; gap: var(--space-1); }
-  .disclosure-summary-copy small { color: var(--text-subdued); font-size: 14px; line-height: 1.4; font-weight: 400; }
   .disclosure summary svg { flex: none; width: 24px; height: 24px; }
   .disclosure[open] .icon-vertical { opacity: 0; }
   .disclosure[open] summary { margin-bottom: 24px; }
@@ -107,9 +105,10 @@
   </section>
 
   <details class="panel disclosure">
-    <summary><span class="disclosure-summary-copy"><span>Payment</span><small>All work · Invoiced on the 25th, due within 7 days</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="icon-vertical" d="M12 5v14"/></svg></summary>
+    <summary><span>Payment</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path class="icon-vertical" d="M12 5v14"/></svg></summary>
     <div class="detail-grid">
       <section aria-label="Invoices and project payments">
+        <div><h3>Invoices</h3><p>All work is invoiced on the 25th, due within 7 days.</p></div>
         <div><h3>Currency</h3><p>Invoices are in USD; clients cover transfer fees.</p></div>
         <div><h3>Projects</h3><p>50% deposit to start, 50% on delivery. The deposit is non-refundable. On cancellation, work beyond the deposit is billed at the project rate.</p></div>
       </section>
