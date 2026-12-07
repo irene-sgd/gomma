@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rodex | GOMMA Studio</title>
+  <link rel="stylesheet" href="../app/design-system/tokens.css">
+  <link rel="stylesheet" href="../app/design-system/pairs.css">
+  <link rel="stylesheet" href="../work/navigation.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+      font: 400 16px/1.5 var(--font-ui);
+    }
+    main { width: min(900px, calc(100% - 32px)); margin: var(--space-8) auto; }
+    a { color: inherit; text-underline-offset: .2em; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(40px, 9vw, 84px); line-height: 1; letter-spacing: -.04em; }
+    header { display: grid; gap: var(--space-3); margin: var(--space-8) 0 var(--space-6); }
+    header p { max-width: 32ch; font-size: clamp(18px, 3vw, 28px); line-height: 1.25; }
+    .artwork { position: relative; width: 100%; aspect-ratio: 900 / 860; border-radius: var(--radius-md); overflow: hidden; }
+    iframe { display: block; border: 0; width: 900px; height: 860px; transform-origin: top left; pointer-events: none; }
+    .story { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-8); }
+    section { padding: clamp(var(--space-4), 4vw, var(--space-8)); border-radius: var(--radius-md); }
+    section h2 { font-size: 16px; margin-bottom: var(--space-2); }
+    section p { max-width: 56ch; color: var(--ink-soft); }
+
+    @media (max-width: 600px) {
+      main { margin-block: var(--space-4) var(--space-8); }
+      header { margin-block: var(--space-6) var(--space-4); }
+      h1 { font-size: clamp(38px, 11vw, 64px); }
+      header p { font-size: clamp(18px, 4.8vw, 24px); }
+    }
+  </style>
+</head>
+<body data-pair="ground">
+  <main>
+    <a id="library" class="icon-nav-link" data-pair="panel" href="../index.html">
+      <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M13 8H3m4-4L3 8l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="icon-nav-link__label"><span>Work Library</span></span>
+    </a>
+    <header><h1>Rodex</h1><p id="summary"></p></header>
+    <div class="artwork" data-pair="panel">
+      <iframe src="./preview.html?v=artwork5" title="Rodex brand identity and logo design"></iframe>
+    </div>
+    <div class="story"></div>
+  </main>
+  <script src="../work/content.js?v=4"></script>
+  <script>
+    const data = window.GOMMA_WORK;
+    const work = data.works.find(({ slug }) => slug === 'rodex');
+    const from = new URLSearchParams(location.search).get('from');
+    if (data.workTypes.some(({ slug }) => slug === from)) {
+      document.querySelector('#library').href = `../index.html?type=${encodeURIComponent(from)}`;
+    }
+    document.querySelector('#summary').textContent = work.shortTitle;
+    const story = document.querySelector('.story');
+    work.caseStudy.forEach(({ heading, text }) => {
+      const section = document.createElement('section');
+      section.dataset.pair = 'panel';
+      const title = document.createElement('h2');
+      title.textContent = heading;
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      section.append(title, paragraph);
+      story.append(section);
+    });
+    const artwork = document.querySelector('.artwork');
+    const frame = artwork.querySelector('iframe');
+    new ResizeObserver(() => {
+      frame.style.transform = `scale(${artwork.clientWidth / 900})`;
+    }).observe(artwork);
+  </script>
+</body>
+</html>

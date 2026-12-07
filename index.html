@@ -4,33 +4,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GOMMA — Creative Studio</title>
-<link rel="stylesheet" href="/app/design-system/tokens.css">
-<link rel="stylesheet" href="/app/design-system/pairs.css">
-<link rel="stylesheet" href="/app/site-header.css">
+<link rel="stylesheet" href="./app/design-system/tokens.css">
+<link rel="stylesheet" href="./app/design-system/pairs.css">
+<link rel="stylesheet" href="./app/site-header.css">
+<link rel="stylesheet" href="./work/navigation.css">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; min-height: 100%; background: var(--bg-base); color: var(--text-base); font-family: var(--font-ui); }
 
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
   main { width: min(1600px, calc(100% - 80px)); margin: 64px auto 72px; }
   .work-types { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
-  .work-types a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 700 14px/1 var(--font-ui); text-decoration: none; }
-  .work-types a:focus-visible { outline: 3px solid var(--text-base); outline-offset: 3px; }
-  .work-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: var(--space-2); grid-auto-flow: row dense; gap: var(--space-2); }
+  .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--space-2); grid-auto-flow: row dense; gap: var(--space-2); }
   .work-card { align-self: start; min-width: 0; width: 100%; border-radius: var(--radius-md); overflow: hidden; }
-  .work-card--visual { padding: var(--space-2); }
+  .work-card--visual { position: relative; padding: var(--space-2); }
   .work-card__art { position: relative; width: 100%; aspect-ratio: var(--card-ratio, 1); overflow: hidden; border-radius: var(--radius-sm); }
   .work-card__art > img, .work-card__art > video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .work-card__art iframe { position: absolute; top: 0; left: 0; display: block; width: 900px; height: 860px; border: 0; pointer-events: none; transform-origin: top left; }
-  .work-card--text { min-height: 160px; padding: var(--space-6); }
-  .work-card__title { font-size: clamp(24px, 3vw, 40px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; }
-  .work-card__body { margin-top: var(--space-4); color: var(--ink-soft); font-size: 15px; line-height: 1.5; }
+  .work-card__media { position: absolute; inset: 0; }
+  .work-card__open, .work-card__summary { position: absolute; inset: 0; border-radius: inherit; }
+  .work-card__open { border: 0; background: transparent; cursor: pointer; touch-action: pan-y pinch-zoom; }
+  .work-card__open:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .work-card:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .work-card__summary {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: clamp(var(--space-3), 2vw, var(--space-6));
+    isolation: isolate;
+    overflow: hidden;
+    background: transparent;
+  }
+  .work-card__summary[inert] { pointer-events: none; }
+  .work-card__summary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    transform: translateY(100%);
+    transition: transform 180ms cubic-bezier(.45, 0, .1, 1);
+  }
+  .work-card__summary:not([inert])::before {
+    transform: none;
+    transition-duration: 240ms;
+  }
+  .work-card__scroll, .work-card__actions {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+    transition: opacity 100ms ease-in, transform 120ms ease-in;
+  }
+  .work-card__summary:not([inert]) :is(.work-card__scroll, .work-card__actions) {
+    opacity: 1;
+    transform: none;
+    transition: opacity 140ms ease-out 100ms, transform 140ms ease-out 100ms;
+  }
+  .work-card__scroll {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y pinch-zoom;
+    scrollbar-width: thin;
+    --scroll-fade: 42px;
+  }
+  .work-card__scroll[data-more-below] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade)), transparent);
+  }
+  .work-card__beat:has(+ .work-card__excerpt:not([hidden])) {
+    min-height: max(0px, calc(100% - var(--scroll-fade)));
+  }
+  .work-card__beat {
+    min-height: 100%;
+    padding: var(--space-1) var(--space-2) var(--space-3) var(--space-1);
+  }
+  .work-card__beat p {
+    max-width: 29ch;
+    font-size: clamp(16px, 1.7vw, 24px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .work-card__project { margin-top: var(--space-1); color: var(--ink-soft); }
+  .work-card__actions { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); }
+  .work-card__icon {
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .work-card__icon[hidden], .work-card__beat[hidden] { display: none; }
+  .work-card__icon:is(:hover, :focus-visible),
+  .work-card__summary[data-at-end] .work-card__details {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .work-card__icon:focus-visible, .work-card__scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-  @media (max-width: 1100px) { .work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 700px) {
-    main { width: calc(100% - 32px); margin: 48px auto 32px; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .work-card__media { transition: transform 180ms cubic-bezier(.45, 0, .1, 1); }
+    .work-card--visual:has(.work-card__open[aria-expanded="false"]:is(:hover, :focus-visible)) .work-card__media {
+      transform: scale(1.04);
+      transition: transform 260ms cubic-bezier(.25, .8, .25, 1);
+    }
+    .work-card__details svg { transition: transform 120ms ease-out; }
+    .work-card__details:is(:hover, :focus-visible) svg { transform: translateX(var(--space-1)); }
+    .work-card__summary:not([inert])[data-at-end] .work-card__details svg {
+      animation: project-arrow-flick 340ms cubic-bezier(.2, .75, .35, 1);
+    }
+
+    @keyframes project-arrow-flick {
+      0%, 100% { translate: 0; }
+      18% { translate: calc(-1 * var(--space-1)); }
+      55% { translate: var(--space-2); }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-card__summary::before, .work-card__scroll, .work-card__actions { transition: none !important; }
+  }
+
+  @media (max-width: 900px) {
     .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 460px) { .work-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  @media (max-width: 700px) {
+    main { width: calc(100% - 32px); margin: var(--space-6) auto var(--space-8); }
+    .work-types { margin-bottom: var(--space-4); }
+    .work-card__summary { padding: var(--space-4); }
+    .work-card__beat p { font-size: clamp(16px, 4.4vw, 20px); }
+  }
+
+  @media (max-width: 600px) {
+    .work-grid { grid-template-columns: minmax(0, 1fr); }
+  }
 
 </style>
 </head>
@@ -45,8 +156,14 @@
       <path d="M91.151 12.1748V9.93316H102.141V12.1748H91.151ZM98.4497 0.287918L106 15.7121H103.043L96.1845 1.3162H97.2542L90.396 15.7121H87.4387L94.9891 0.287918H98.4497Z" fill="white"/>
     </svg></a>
   <nav class="site-nav" aria-label="Main navigation">
-    <a href="/pricing/" class="ghost">Pricing</a>
-    <a href="/quote/" class="cta">Get quote</a>
+    <a href="/pricing/" class="ghost icon-nav-link">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 6a2 2 0 0 1 0 3Z"/><path d="M7.5 8.5h.01"/></svg>
+      <span class="icon-nav-link__label"><span>Pricing</span></span>
+    </a>
+    <a href="/quote/" class="cta icon-nav-link">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.6-3.4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 10h6m-6 3h4"/></svg>
+      <span class="icon-nav-link__label"><span>Get quote</span></span>
+    </a>
   </nav>
 </header>
 
@@ -54,34 +171,143 @@
   <nav class="work-types" aria-label="Work types"></nav>
   <div class="work-grid" aria-label="Work"></div>
 </main>
+<template id="work-summary-template">
+  <div class="work-card__summary" data-pair="paper" inert>
+    <div class="work-card__scroll" role="region" tabindex="0">
+      <div class="work-card__beat">
+        <p class="work-card__short-title"></p>
+        <p class="work-card__project"></p>
+      </div>
+      <div class="work-card__beat work-card__excerpt" hidden><p></p></div>
+    </div>
+    <div class="work-card__actions">
+      <a class="work-card__icon work-card__details icon-nav-link" hidden>
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="icon-nav-link__label"><span>Read more</span></span>
+      </a>
+    </div>
+  </div>
+</template>
 <template id="text-card-template">
   <article class="work-card work-card--text" data-pair="panel">
     <h2 class="work-card__title"></h2>
     <p class="work-card__body"></p>
   </article>
 </template>
-<script src="/work/content.js"></script>
+<script src="./work/content.js?v=4"></script>
 <script>
   const content = window.GOMMA_WORK;
   const grid = document.querySelector('.work-grid');
   const typeNav = document.querySelector('.work-types');
   const requestedType = new URLSearchParams(location.search).get('type');
-  const activeType = content.workTypes.find((type) => type.slug === requestedType) || content.workTypes[0];
+  const publishedWorks = new Map(content.works.filter((work) => work.status === 'published').map((work) => [work.slug, work]));
+  const memberships = content.workTypeMemberships.filter(({ workSlug }) => publishedWorks.has(workSlug));
+  const workTypes = content.workTypes
+    .filter((type) => type.status === 'published' && memberships.some(({ typeSlug }) => typeSlug === type.slug))
+    .sort((a, b) => a.order - b.order);
+  const activeType = workTypes.find((type) => type.slug === requestedType) || workTypes[0];
 
-  content.workTypes.forEach((type) => {
+  const workTypeIcons = {
+    'brand-identity': 'M12 3 3 8l9 5 9-5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5',
+    'logo-design': 'm12 3 8 5v8l-8 5-8-5V8l8-5Z',
+  };
+  const defaultTypeIcon = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
+
+  workTypes.forEach((type) => {
     const link = document.createElement('a');
-    link.href = `/?type=${encodeURIComponent(type.slug)}`;
-    link.textContent = type.name;
+    link.href = `?type=${encodeURIComponent(type.slug)}`;
+    link.className = 'icon-nav-link';
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(svgNamespace, 'svg');
+    for (const [name, value] of Object.entries({
+      width: '20', height: '20', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+      'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
+    })) icon.setAttribute(name, value);
+    const path = document.createElementNS(svgNamespace, 'path');
+    path.setAttribute('d', workTypeIcons[type.slug] || defaultTypeIcon);
+    icon.append(path);
+    const label = document.createElement('span');
+    label.className = 'icon-nav-link__label';
+    const text = document.createElement('span');
+    text.textContent = type.name;
+    label.append(text);
+    link.append(icon, label);
     link.dataset.pair = type.slug === activeType.slug ? 'strong' : 'panel';
     if (type.slug === activeType.slug) link.setAttribute('aria-current', 'page');
     typeNav.append(link);
   });
 
-  content.works.filter((work) => work.status === 'published' && work.workTypes.includes(activeType.slug)).forEach((work) => {
+  const activeMemberships = memberships
+    .filter(({ typeSlug }) => typeSlug === activeType?.slug)
+    .sort((a, b) => a.order - b.order);
+  activeMemberships.forEach(({ workSlug }) => {
+    const work = publishedWorks.get(workSlug);
     const card = document.createElement('article');
     card.className = 'work-card work-card--visual';
     card.dataset.pair = 'panel';
-    card.setAttribute('aria-label', work.previewLabel);
+    const summary = document.querySelector('#work-summary-template').content.firstElementChild.cloneNode(true);
+    summary.id = `work-${work.slug}-summary`;
+    const scrollArea = summary.querySelector('.work-card__scroll');
+    scrollArea.setAttribute('aria-label', `${work.title} summary`);
+    function updateScrollState() {
+      const hasOverflow = scrollArea.scrollHeight - scrollArea.clientHeight > 2;
+      const moreBelow = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight > 2;
+      scrollArea.toggleAttribute('data-more-below', moreBelow);
+      summary.toggleAttribute('data-at-end', hasOverflow && !moreBelow);
+    }
+    scrollArea.addEventListener('scroll', updateScrollState, { passive: true });
+    new ResizeObserver(updateScrollState).observe(scrollArea);
+    const shortTitle = summary.querySelector('.work-card__short-title');
+    shortTitle.textContent = work.shortTitle;
+    shortTitle.hidden = !work.shortTitle;
+    summary.querySelector('.work-card__project').textContent = work.title;
+    const excerpt = summary.querySelector('.work-card__excerpt');
+    excerpt.hidden = !work.excerpt;
+    excerpt.querySelector('p').textContent = work.excerpt;
+    const details = summary.querySelector('.work-card__details');
+    if (work.detailsUrl) {
+      const destination = new URL(work.detailsUrl, location.href);
+      if (activeType && destination.protocol === location.protocol && destination.host === location.host) {
+        destination.searchParams.set('from', activeType.slug);
+      }
+      details.href = destination.href;
+      details.setAttribute('aria-label', `Read more about ${work.title}`);
+      details.hidden = false;
+    }
+
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'work-card__open';
+    open.setAttribute('aria-label', `Read about ${work.title}`);
+    open.setAttribute('aria-controls', summary.id);
+    open.setAttribute('aria-expanded', 'false');
+    open.addEventListener('click', () => {
+      summary.inert = false;
+      open.inert = true;
+      open.setAttribute('aria-expanded', 'true');
+      scrollArea.scrollTop = 0;
+      updateScrollState();
+      scrollArea.focus({ preventScroll: true });
+    });
+
+    function closeSummary(restoreFocus) {
+      summary.inert = true;
+      open.inert = false;
+      open.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) open.focus({ preventScroll: true });
+    }
+    card.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' && !summary.inert) closeSummary(false);
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!summary.inert && !card.contains(event.target)) closeSummary(false);
+    });
+    summary.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSummary(true);
+    });
+
     const art = document.createElement('div');
     art.className = 'work-card__art';
     art.style.setProperty('--card-ratio', work.previewRatio);
@@ -91,24 +317,30 @@
     frame.loading = 'eager';
     frame.tabIndex = -1;
     frame.setAttribute('aria-hidden', 'true');
-    art.append(frame);
-    card.append(art);
+    const media = document.createElement('div');
+    media.className = 'work-card__media';
+    media.append(frame);
+    art.append(media);
+    card.append(art, open, summary);
     grid.append(card);
   });
 
   let touchStart = null;
   grid.addEventListener('touchstart', (event) => {
+    touchStart = null;
+    if (event.target.closest('.work-card__summary')) return;
     if (event.touches.length === 1) touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
   }, { passive: true });
+  grid.addEventListener('touchcancel', () => { touchStart = null; });
   grid.addEventListener('touchend', (event) => {
     if (!touchStart || event.changedTouches.length !== 1) return;
     const dx = event.changedTouches[0].clientX - touchStart.x;
     const dy = event.changedTouches[0].clientY - touchStart.y;
     touchStart = null;
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const current = content.workTypes.findIndex((type) => type.slug === activeType.slug);
-    const next = content.workTypes[current + (dx < 0 ? 1 : -1)];
-    if (next) location.href = `/?type=${encodeURIComponent(next.slug)}`;
+    const current = workTypes.findIndex((type) => type.slug === activeType.slug);
+    const next = workTypes[current + (dx < 0 ? 1 : -1)];
+    if (next) location.href = `?type=${encodeURIComponent(next.slug)}`;
   }, { passive: true });
 
   const row = parseFloat(getComputedStyle(grid).gridAutoRows);

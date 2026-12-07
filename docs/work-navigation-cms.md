@@ -4,7 +4,7 @@
 
 The homepage is the **work library**. A work type is one view of that library. People scroll down through the published work in the selected type. Horizontal movement changes type; opening a work card goes to that work's own page. Those are three different levels of navigation.
 
-Today there is only one published preview, Rodex. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Both views contain the same single Rodex work record. The homepage has no additional work below the fold or work-detail link. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
+Today there is only one published preview, Rodex. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Both views contain the same single Rodex work record. The homepage has no additional work below the fold. The Rodex card opens a summary preview with a link to the studio-hosted case study. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
 
 ## Navigation behavior when the library grows
 
@@ -24,7 +24,8 @@ This follows [WAI's tabs keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patte
 | Collection | Core fields | Relationship and purpose |
 | --- | --- | --- |
 | `work_types` | `id`, `slug`, `name`, `sort_order`, `status` | The library's selectable views. Publish a type only when it contains published work. Names are editorial choices, not inferred from asset filenames. |
-| `works` | `id`, `slug`, `title`, `status`, `published_at`, `sort_order`, `cover_asset_id`, `card_layout`, optional `summary` | One project and one detail route. Rodex is one work, regardless of how many artwork pieces it contains. `card_layout` selects an approved composition; it does not store arbitrary CSS. |
+| `clients` | `id`, `name` | Stores the company associated with a project. |
+| `works` | `id`, `slug`, `title`, optional `short_title`, optional `client_id` and `details_url`, `status`, `published_at`, `sort_order`, `cover_asset_id`, `card_layout`, optional `summary` | One project and one detail route. Rodex is one work, regardless of how many artwork pieces it contains. `card_layout` selects an approved composition; it does not store arbitrary CSS. |
 | `work_type_memberships` | `work_id`, `type_id`, `sort_order` | Lets one work appear in multiple types without duplicating its content. The order can differ by type. If a work will always have one type, simplify to `works.type_id`. |
 | `assets` | `id`, `kind`, `source`, `alt`, `width`, `height`, optional `poster`, `focal_point`, `credit` | Original images, video, or authored animation. The source is a managed file or versioned local artifact. `alt` can be empty only when the image is decorative and nearby text supplies the meaning. |
 | `work_blocks` | `id`, `work_id`, `kind`, `sort_order`, optional `asset_id`, `text`, `layout_variant`, `aspect_ratio` | Ordered visual or text pieces on a work page. Supports Rodex's logo, mark, construction, and photographic application as distinct pieces without making them separate projects. |
@@ -32,6 +33,12 @@ This follows [WAI's tabs keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patte
 Use unique slugs for types and works, and an explicit publication state: `draft`, `review`, `published`, `archived`. Only published works and assets render publicly. Unpublishing a work removes it from the library without deleting the record. Validate that a published work has a title, slug, type membership, cover, and meaningful asset descriptions. The public build should create the library and detail routes from these records, with image sizes and posters available before rendering to prevent layout shifts.
 
 The [Sanity schema model](https://www.sanity.io/docs/apis-and-sdks/introduction-to-schemas) supports typed documents and references, while its [sort-order guidance](https://www.sanity.io/docs/studio/sort-orders) shows why editorial order should be explicit. This model is vendor-neutral: it can start as versioned content files in this repository and later map to a headless CMS. The existing Cloudflare `FINANCE_DB` and `LEDGER_DB` are for private finance and should remain separate from the public work content.
+
+## Hover content and database draft
+
+Hover brings the artwork forward. Clicking or tapping opens the summary with the short title and the project name in secondary text. The summary scrolls to the excerpt. At the end of the excerpt, the details arrow darkens to prompt the reader to open the full case study. A soft edge at the bottom shows when more text is below. Moving the mouse outside the card, clicking outside, or pressing Escape returns to the artwork. The work-type relationships control library navigation and card filtering.
+
+[`work/schema.sql`](../work/schema.sql) defines the draft SQLite schema for a dedicated portfolio database. The static site currently reads a local snapshot in `work/content.js`. The snapshot identifies works and types by slug, and a future CMS export can produce the same shape by joining the database records.
 
 ## First content entry
 

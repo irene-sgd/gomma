@@ -1,0 +1,57 @@
+/* Keep a stable icon target while revealing the label beside it. */
+.icon-nav-link,
+.site-header .site-nav .icon-nav-link {
+  display: inline-grid;
+  grid-template-columns: 44px 0fr;
+  align-items: center;
+  justify-content: start;
+  justify-items: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font: 700 13px/1 var(--font-ui);
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: grid-template-columns 220ms cubic-bezier(.2, .75, .35, 1);
+}
+
+.icon-nav-link:focus-visible,
+.site-header .site-nav .icon-nav-link:focus-visible {
+  grid-template-columns: 44px 1fr;
+  transform: none;
+}
+
+.icon-nav-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.icon-nav-link__label {
+  justify-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 100ms ease-out;
+}
+
+.icon-nav-link__label span { padding-inline-end: var(--space-3); }
+.icon-nav-link:focus-visible .icon-nav-link__label { opacity: 1; transition-delay: 60ms; }
+.icon-nav-link:active { opacity: .75; }
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-nav-link:hover,
+  .site-header .site-nav .icon-nav-link:hover {
+    grid-template-columns: 44px 1fr;
+    transform: none;
+  }
+  .icon-nav-link:hover .icon-nav-link__label { opacity: 1; transition-delay: 60ms; }
+}
+.icon-nav-link[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-nav-link, .site-header .site-nav .icon-nav-link, .icon-nav-link__label {
+    transition: none;
+  }
+}
