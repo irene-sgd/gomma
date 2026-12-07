@@ -16,8 +16,8 @@
   transition: grid-template-columns 220ms cubic-bezier(.2, .75, .35, 1);
 }
 
-.icon-nav-link:focus-visible,
-.site-header .site-nav .icon-nav-link:focus-visible {
+.icon-nav-link:is(:focus-visible, [data-label-revealed]),
+.site-header .site-nav .icon-nav-link:is(:focus-visible, [data-label-revealed]) {
   grid-template-columns: 44px 1fr;
   transform: none;
 }
@@ -37,7 +37,7 @@
 }
 
 .icon-nav-link__label span { padding-inline-end: var(--space-3); }
-.icon-nav-link:focus-visible .icon-nav-link__label { opacity: 1; transition-delay: 60ms; }
+.icon-nav-link:is(:focus-visible, [data-label-revealed]) .icon-nav-link__label { opacity: 1; transition-delay: 60ms; }
 .icon-nav-link:active { opacity: .75; }
 
 @media (hover: hover) and (pointer: fine) {

@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="./app/design-system/tokens.css">
 <link rel="stylesheet" href="./app/design-system/pairs.css">
 <link rel="stylesheet" href="./app/site-header.css">
-<link rel="stylesheet" href="./work/navigation.css">
+<link rel="stylesheet" href="./work/navigation.css?v=2">
+  <script src="./work/navigation.js?v=2" defer></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; min-height: 100%; background: var(--bg-base); color: var(--text-base); font-family: var(--font-ui); }
@@ -136,7 +137,20 @@
     main { width: calc(100% - 32px); margin: var(--space-6) auto var(--space-8); }
     .work-types { margin-bottom: var(--space-4); }
     .work-card__summary { padding: var(--space-4); }
-    .work-card__beat p { font-size: clamp(16px, 4.4vw, 20px); }
+    .work-card__scroll { --scroll-fade: 36px; }
+    .work-card__beat:has(+ .work-card__excerpt:not([hidden])) {
+      min-height: max(0px, calc(100% - 56px));
+    }
+    .work-card__beat p {
+      max-width: none;
+      font-size: clamp(20px, 5vw, 22px);
+      line-height: 1.3;
+    }
+  }
+
+  @media (max-width: 700px), (hover: none), (pointer: coarse) {
+    .work-card__summary[data-at-end] .work-card__details { grid-template-columns: 44px 1fr; }
+    .work-card__summary[data-at-end] .work-card__details .icon-nav-link__label { opacity: 1; }
   }
 
   @media (max-width: 600px) {
@@ -283,13 +297,13 @@
     open.setAttribute('aria-label', `Read about ${work.title}`);
     open.setAttribute('aria-controls', summary.id);
     open.setAttribute('aria-expanded', 'false');
-    open.addEventListener('click', () => {
+    open.addEventListener('click', (event) => {
       summary.inert = false;
       open.inert = true;
       open.setAttribute('aria-expanded', 'true');
       scrollArea.scrollTop = 0;
       updateScrollState();
-      scrollArea.focus({ preventScroll: true });
+      if (event.detail === 0) scrollArea.focus({ preventScroll: true });
     });
 
     function closeSummary(restoreFocus) {
@@ -304,8 +318,8 @@
     document.addEventListener('pointerdown', (event) => {
       if (!summary.inert && !card.contains(event.target)) closeSummary(false);
     });
-    summary.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeSummary(true);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !summary.inert) closeSummary(true);
     });
 
     const art = document.createElement('div');
