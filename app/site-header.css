@@ -36,3 +36,6 @@
   .site-header .site-nav a { transition: none; }
   .site-header .site-nav a:hover { transform: none; }
 }
+
+.site-header .site-nav a[aria-current="page"] { box-shadow: inset 0 0 0 1px currentColor; }
+.site-header .site-nav .cta[aria-current="page"] { background: var(--pair-strong-surface, #3f3f43); color: #fff; }
