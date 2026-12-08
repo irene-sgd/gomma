@@ -4,7 +4,7 @@
 
 The homepage is the **work library**. A work type is one view of that library. People scroll down through the published work in the selected type. Horizontal movement changes type; opening a work card goes to that work's own page. Those are three different levels of navigation.
 
-The public library includes Rodex and BarCamp Hua Hin. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Rodex appears in both views. BarCamp appears in Brand identity. The homepage has no additional work below the fold. The Rodex card opens a summary preview with a link to the studio-hosted case study. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
+The default All work view includes Rodex, BarCamp Hua Hin, LOVELINK, and 3MVp. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Rodex appears in both views. BarCamp appears in Brand identity, LOVELINK appears in Motion design, and 3MVp appears in Album artwork. The homepage has no additional work below the fold. The Rodex card opens a summary preview with a link to the studio-hosted case study. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
 
 ## Navigation behavior when the library grows
 
@@ -54,3 +54,7 @@ Rodex is **one** `works` record in [`work/content.js`](../work/content.js), with
 ## BarCamp Hua Hin
 
 BarCamp Hua Hin is a published Brand identity project. The preview uses the stage screen, social post, and poster exported from the sibling `barcamp-brand` repository.
+
+## Single-image covers
+
+A work can provide a cover image instead of an embedded preview. The library uses the cover’s intrinsic proportions by default, with optional aspect ratio and focal position overrides for an intentional crop. LOVELINK uses a square poster crop at rest and loops the original video on hover or keyboard focus. 3MVp uses the original square album cover. Both project pages show the supporting artwork.

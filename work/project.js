@@ -8,7 +8,7 @@
   const from = params.get('from');
   const library = document.querySelector('#library');
   const libraryUrl = new URL(library.href);
-  if (data.workTypes.some(({ slug }) => slug === from)) libraryUrl.searchParams.set('type', from);
+  if (from === 'all' || data.workTypes.some(({ slug }) => slug === from)) libraryUrl.searchParams.set('type', from);
   library.href = libraryUrl.href;
   document.querySelector('#summary').textContent = work.shortTitle;
 
@@ -25,10 +25,25 @@
   });
 
   const artwork = document.querySelector('.artwork');
-  const frame = artwork.querySelector('iframe');
-  if (!frame.hasAttribute('src')) frame.src = new URL(work.preview, new URL('../', location.href)).href;
+  const root = new URL('../', location.href);
+  if (work.cover) {
+    artwork.classList.add('artwork--image');
+    [work.cover, ...(work.gallery || [])].forEach(({ src, width, height, alt }, index) => {
+      const image = document.createElement('img');
+      image.src = new URL(src, root).href;
+      image.width = width;
+      image.height = height;
+      image.alt = alt;
+      image.decoding = 'async';
+      if (index > 0) image.loading = 'lazy';
+      artwork.append(image);
+    });
+  } else {
+    const frame = artwork.querySelector('iframe');
+    if (!frame.hasAttribute('src')) frame.src = new URL(work.preview, root).href;
+    new ResizeObserver(() => {
+      frame.style.transform = `scale(${artwork.clientWidth / 900})`;
+    }).observe(artwork);
+  }
   document.querySelector('main').hidden = false;
-  new ResizeObserver(() => {
-    frame.style.transform = `scale(${artwork.clientWidth / 900})`;
-  }).observe(artwork);
 })();

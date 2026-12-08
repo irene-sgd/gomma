@@ -9,9 +9,11 @@
     a { color: inherit; text-underline-offset: .2em; }
     h1, h2, p { margin: 0; }
     h1 { font-size: clamp(40px, 9vw, 84px); line-height: 1; letter-spacing: -.04em; }
-    header { display: grid; gap: var(--space-3); margin: var(--space-8) 0 var(--space-6); }
-    header p { max-width: 32ch; font-size: clamp(18px, 3vw, 28px); line-height: 1.25; }
+    .project-intro { display: grid; gap: var(--space-3); margin: var(--space-8) 0 var(--space-6); }
+    .project-intro p { max-width: 32ch; font-size: clamp(18px, 3vw, 28px); line-height: 1.25; }
     .artwork { position: relative; width: 100%; aspect-ratio: 900 / 860; border-radius: var(--radius-md); overflow: hidden; }
+    .artwork--image { display: grid; aspect-ratio: auto; gap: var(--space-2); overflow: visible; background: transparent; }
+    .artwork--image img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
     iframe { display: block; border: 0; width: 900px; height: 860px; transform-origin: top left; pointer-events: none; }
     .story { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-8); }
     section { padding: clamp(var(--space-4), 4vw, var(--space-8)); border-radius: var(--radius-md); }
@@ -20,7 +22,7 @@
 
     @media (max-width: 600px) {
       main { margin-block: var(--space-4) var(--space-8); }
-      header { margin-block: var(--space-6) var(--space-4); }
+      .project-intro { margin-block: var(--space-6) var(--space-4); }
       h1 { font-size: clamp(38px, 11vw, 64px); }
-      header p { font-size: clamp(18px, 4.8vw, 24px); }
+      .project-intro p { font-size: clamp(18px, 4.8vw, 24px); }
     }
