@@ -6,7 +6,8 @@ window.GOMMA_WORK = {
   ],
   workTypeMemberships: [
     { workSlug: 'rodex', typeSlug: 'brand-identity', order: 1 },
-    { workSlug: 'rodex', typeSlug: 'logo-design', order: 1 }
+    { workSlug: 'rodex', typeSlug: 'logo-design', order: 1 },
+    { workSlug: 'barcamp', typeSlug: 'brand-identity', order: 2 }
   ],
   works: [
     {
@@ -27,6 +28,23 @@ window.GOMMA_WORK = {
       preview: './rodex/preview.html?v=artwork5',
       previewRatio: '900 / 860',
       previewLabel: 'Rodex brand identity and logo design preview'
+    },
+    {
+      slug: 'barcamp',
+      title: 'BarCamp Hua Hin',
+      client: 'BarCamp Hua Hin',
+      detailsUrl: './barcamp/index.html',
+      shortTitle: 'One identity for a volunteer-run unconference, from the stage to the social feed.',
+      excerpt: 'The wordmark, B symbol, and red give each edition a familiar anchor. Pixel blocks and type adapt to posters, social posts, and stage screens.',
+      caseStudy: [
+        { heading: 'The challenge', text: 'BarCamp Hua Hin needed an identity that volunteers could use month after month, across formats as different as a square social post and a wide stage screen.' },
+        { heading: 'The system', text: 'The wordmark serves wide formats and the B symbol serves small ones. A red palette, a common grid, and pixel-block graphics give each layout room to vary while staying recognizable.' },
+        { heading: 'The applications', text: 'The mockups show the same system on a stage screen, a doors-open social post, and a poster for The Hub in Hua Hin.' }
+      ],
+      status: 'published',
+      preview: './barcamp/preview.html?v=3',
+      previewRatio: '900 / 860',
+      previewLabel: 'BarCamp Hua Hin stage screen, social post, and poster'
     }
   ]
 };

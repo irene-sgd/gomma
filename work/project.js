@@ -1,19 +1,14 @@
-(async () => {
+(() => {
   const data = window.GOMMA_WORK;
   const slug = document.body.dataset.workSlug;
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const params = new URLSearchParams(location.search);
-  let work = data.works.find((entry) => entry.slug === slug && entry.status === 'published');
-  if (!work && local && slug === 'barcamp' && params.get('drafts') === '1') {
-    ({ default: work } = await import('../barcamp/draft.js'));
-  }
+  const work = data.works.find((entry) => entry.slug === slug && entry.status === 'published');
   if (!work) return;
 
   const from = params.get('from');
   const library = document.querySelector('#library');
   const libraryUrl = new URL(library.href);
   if (data.workTypes.some(({ slug }) => slug === from)) libraryUrl.searchParams.set('type', from);
-  if (local && params.get('drafts') === '1') libraryUrl.searchParams.set('drafts', '1');
   library.href = libraryUrl.href;
   document.querySelector('#summary').textContent = work.shortTitle;
 

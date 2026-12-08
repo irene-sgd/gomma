@@ -196,31 +196,20 @@
     <p class="work-card__body"></p>
   </article>
 </template>
-<script src="./work/content.js?v=4"></script>
+<script src="./work/content.js?v=8"></script>
 <script type="module">
   const content = window.GOMMA_WORK;
   const grid = document.querySelector('.work-grid');
   const typeNav = document.querySelector('.work-types');
   const params = new URLSearchParams(location.search);
   const requestedType = params.get('type');
-  const showDrafts = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && params.get('drafts') === '1';
-  const works = content.works.filter((work) => work.status === 'published');
-  const memberships = content.workTypeMemberships.filter(({ workSlug }) => works.some((work) => work.slug === workSlug));
-  if (showDrafts) {
-    try {
-      const { default: draft } = await import('./barcamp/draft.js');
-      works.push(draft);
-      memberships.push({ workSlug: draft.slug, typeSlug: 'brand-identity', order: 2 });
-    } catch (error) {
-      console.warn('Local project draft could not be loaded.', error);
-    }
-  }
-  const availableWorks = new Map(works.map((work) => [work.slug, work]));
+  const availableWorks = new Map(content.works
+    .filter((work) => work.status === 'published')
+    .map((work) => [work.slug, work]));
+  const memberships = content.workTypeMemberships.filter(({ workSlug }) => availableWorks.has(workSlug));
 
   function libraryView(typeSlug) {
-    const query = new URLSearchParams({ type: typeSlug });
-    if (showDrafts) query.set('drafts', '1');
-    return `?${query}`;
+    return `?${new URLSearchParams({ type: typeSlug })}`;
   }
   const workTypes = content.workTypes
     .filter((type) => type.status === 'published' && memberships.some(({ typeSlug }) => typeSlug === type.slug))
@@ -289,7 +278,6 @@
       const destination = new URL(work.detailsUrl, location.href);
       if (activeType && destination.protocol === location.protocol && destination.host === location.host) {
         destination.searchParams.set('from', activeType.slug);
-        if (showDrafts) destination.searchParams.set('drafts', '1');
       }
       details.href = destination.href;
       details.setAttribute('aria-label', `Read more about ${work.title}`);

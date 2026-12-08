@@ -4,7 +4,7 @@
 
 The homepage is the **work library**. A work type is one view of that library. People scroll down through the published work in the selected type. Horizontal movement changes type; opening a work card goes to that work's own page. Those are three different levels of navigation.
 
-Today there is only one published preview, Rodex. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Both views contain the same single Rodex work record. The homepage has no additional work below the fold. The Rodex card opens a summary preview with a link to the studio-hosted case study. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
+The public library includes Rodex and BarCamp Hua Hin. Its case study identifies logo and branding as the scope, so the library has two work types: Brand identity and Logo design. Rodex appears in both views. BarCamp appears in Brand identity. The homepage has no additional work below the fold. The Rodex card opens a summary preview with a link to the studio-hosted case study. Do not show a scroll instruction, arrows, dots, or a swipe prompt while those controls would lead nowhere. The existing Rodex artwork is the first library card; its future detail page is a separate destination.
 
 ## Navigation behavior when the library grows
 
@@ -50,3 +50,7 @@ Rodex is **one** `works` record in [`work/content.js`](../work/content.js), with
 2. Build the detail page and make the library card link to it.
 3. Add additional published work or types. The two populated type views are already navigable; vertical scrolling works naturally as content grows.
 4. Test touch scrolling in both axes, keyboard access, browser Back, direct URLs, narrow and desktop grids, and reduced motion before publishing the navigation.
+
+## BarCamp Hua Hin
+
+BarCamp Hua Hin is a published Brand identity project. The preview uses the stage screen, social post, and poster exported from the sibling `barcamp-brand` repository.

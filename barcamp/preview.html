@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BarCamp Hua Hin brand mockups</title>
+  <link rel="stylesheet" href="../app/design-system/pairs.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 900px; height: 860px; overflow: hidden; }
+    main {
+      width: 900px;
+      height: 860px;
+      display: grid;
+      gap: 12px;
+      grid-template: 488px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+    figure { margin: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; border-radius: 16px; }
+    img { display: block; height: 100%; width: 100%; min-height: 0; object-fit: contain; }
+    .stage { grid-column: 1 / -1; background: #191511; }
+    .social { background: #da3232; }
+    .poster { background: #ff7272; }
+  </style>
+</head>
+<body data-pair="panel">
+  <main aria-label="BarCamp Hua Hin applications">
+    <figure class="stage"><img src="./stage.webp" alt="Black stage screen for Lightning talks with a white wordmark and red pixel blocks"></figure>
+    <figure class="social"><img src="./social.webp" alt="Red social post announcing when doors open"></figure>
+    <figure class="poster"><img src="./poster.webp" alt="Salmon Keep it sabai sabai poster with staggered type"></figure>
+  </main>
+</body>
+</html>
