@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <title>BarCamp Hua Hin brand mockups</title>
+  <link rel="stylesheet" href="../app/design-system/tokens.css">
   <link rel="stylesheet" href="../app/design-system/pairs.css">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 900px; height: 860px; overflow: hidden; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--pair-ground-surface); }
     main {
-      width: 900px;
-      height: 860px;
       display: grid;
-      gap: 12px;
-      grid-template: 488px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+      gap: var(--space-3);
+      grid-template: minmax(0, 5fr) minmax(0, 4fr) / minmax(0, 6fr) minmax(0, 5fr);
     }
     figure { margin: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; border-radius: 16px; }
     img { display: block; height: 100%; width: 100%; min-height: 0; object-fit: contain; }
     .stage { grid-column: 1 / -1; background: #191511; }
+    .stage img { object-fit: cover; }
     .social { background: #da3232; }
     .poster { background: #ff7272; }
   </style>
 </head>
-<body data-pair="panel">
+<body>
   <main aria-label="BarCamp Hua Hin applications">
     <figure class="stage"><img src="./stage.webp" alt="Black stage screen for Lightning talks with a white wordmark and red pixel blocks"></figure>
     <figure class="social"><img src="./social.webp" alt="Red social post announcing when doors open"></figure>

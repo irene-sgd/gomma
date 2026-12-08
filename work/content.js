@@ -29,7 +29,7 @@ window.GOMMA_WORK = {
       shortTitle: 'We built a brand to make cross-border trade feel less daunting for small businesses.',
       year: 2026,
       status: 'published',
-      preview: './rodex/preview.html?v=artwork5',
+      preview: './rodex/preview.html?v=artwork10',
       previewLabel: 'Rodex brand identity and logo design preview'
     },
     {
@@ -45,7 +45,7 @@ window.GOMMA_WORK = {
         { heading: 'The applications', text: 'The mockups show the same system on a stage screen, a doors-open social post, and a poster for The Hub in Hua Hin.' }
       ],
       status: 'published',
-      preview: './barcamp/preview.html?v=3',
+      preview: './barcamp/preview.html?v=8',
       previewLabel: 'BarCamp Hua Hin stage screen, social post, and poster'
     },
     {

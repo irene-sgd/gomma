@@ -11,10 +11,10 @@
     h1 { font-size: clamp(40px, 9vw, 84px); line-height: 1; letter-spacing: -.04em; }
     .project-intro { display: grid; gap: var(--space-3); margin: var(--space-8) 0 var(--space-6); }
     .project-intro p { max-width: 32ch; font-size: clamp(18px, 3vw, 28px); line-height: 1.25; }
-    .artwork { position: relative; width: 100%; aspect-ratio: 900 / 860; border-radius: var(--radius-md); overflow: hidden; }
+    .artwork { position: relative; width: 100%; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; }
     .artwork--image { display: grid; aspect-ratio: auto; gap: var(--space-2); overflow: visible; background: transparent; }
     .artwork--image img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
-    iframe { display: block; background: var(--surface); border: 0; width: 900px; height: 860px; transform-origin: top left; pointer-events: none; }
+    iframe { display: block; background: var(--surface); border: 0; width: 900px; height: 900px; transform-origin: top left; pointer-events: none; }
     .story { display: grid; gap: var(--space-2); margin: var(--space-2) 0 var(--space-8); }
     section { padding: clamp(var(--space-4), 4vw, var(--space-8)); border-radius: var(--radius-md); }
     section h2 { font-size: 16px; margin-bottom: var(--space-2); }

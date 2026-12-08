@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodex | Gømma</title>
+<link rel="stylesheet" href="../app/design-system/tokens.css">
+<link rel="stylesheet" href="../app/design-system/pairs.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400&family=Red+Hat+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --page: #1c1c1e;
     --ink: #2A2A2A;
     --ink-pale: rgba(42, 42, 42, 0.2);
     --box: #B8BCC4;
@@ -18,20 +19,21 @@
     --grey: #DAE0EA;
     --ideation: #DBE1EB;
     --white: #FFFFFF;
-    --gap: 12px;
     --radius-sm: 16px;
   }
-  html, body { margin: 0; width: 900px; height: 860px; overflow: hidden; background: var(--page); }
-  body { padding: 0; }
-  .board { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 32fr 34fr 34fr; gap: 12px; width: 900px; height: 860px; overflow: hidden; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--pair-ground-surface); }
+  .board { display: grid; width: 100%; height: 100%; gap: var(--space-3); grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: 34fr 33fr 33fr; }
   .board > :nth-child(1) { grid-column: 1; grid-row: 2; }
   .board > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
   .board > :nth-child(3) { grid-column: 2; grid-row: 2 / 4; }
   .board > :nth-child(4) { grid-column: 1; grid-row: 3; }
   .tile { min-width: 0; min-height: 0; margin: 0; position: relative; overflow: hidden; border-radius: var(--radius-sm); }
   .tile > svg { display: block; width: 100%; height: 100%; }
-  .variants { aspect-ratio: auto; }
+  .variants { background: var(--grey); }
   .variants .surface { position: absolute; inset: 0; }
+  .variants .surface:nth-child(2) { background: var(--ink); }
+  .variants .surface:nth-child(3) { background: var(--orange); }
+  .variants .surface:nth-child(4) { background: var(--grey); }
   .variants .surface svg { display: block; width: 100%; height: 100%; }
 
 </style>

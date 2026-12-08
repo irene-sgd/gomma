@@ -41,8 +41,8 @@
   } else {
     const frame = artwork.querySelector('iframe');
     if (!frame.hasAttribute('src')) frame.src = new URL(work.preview, root).href;
-    new ResizeObserver(() => {
-      frame.style.transform = `scale(${artwork.clientWidth / 900})`;
+    new ResizeObserver(([{ contentRect }]) => {
+      frame.style.transform = `scale(${contentRect.width / 900})`;
     }).observe(artwork);
   }
   document.querySelector('main').hidden = false;
