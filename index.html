@@ -6,8 +6,8 @@
 <title>GOMMA — Creative Studio</title>
 <link rel="stylesheet" href="./app/design-system/tokens.css">
 <link rel="stylesheet" href="./app/design-system/pairs.css">
-<link rel="stylesheet" href="./app/site-header.css">
-<script src="./app/site-header.js" defer></script>
+<link rel="stylesheet" href="./app/site-header.css?v=4">
+<script src="./app/site-header.js?v=2" defer></script>
 <link rel="stylesheet" href="./work/navigation.css?v=3">
   <script src="./work/navigation.js?v=2" defer></script>
 <style>
@@ -21,11 +21,12 @@
 
   main { width: min(1600px, calc(100% - 80px)); margin: 64px auto 72px; }
   .work-types { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-6); }
-  .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: var(--space-2); grid-auto-flow: row dense; gap: var(--space-2); }
+  .work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
   .work-card { align-self: start; min-width: 0; width: 100%; border-radius: var(--radius-md); overflow: hidden; }
   .work-card--visual { position: relative; padding: var(--space-2); }
   .work-card__art { position: relative; width: 100%; aspect-ratio: var(--card-ratio, 1); overflow: hidden; border-radius: var(--radius-sm); }
   .work-card__media img, .work-card__media > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .work-card__art iframe:not(.work-card__film) { background: var(--surface); }
   .work-card__art iframe { position: absolute; top: 0; left: 0; display: block; width: 900px; height: 860px; border: 0; pointer-events: none; transform-origin: top left; }
   .work-card__media { position: absolute; inset: 0; }
   .work-card__art .work-card__film {
@@ -41,6 +42,7 @@
   .work-card__open, .work-card__summary { position: absolute; inset: 0; border-radius: inherit; }
   .work-card__open { border: 0; background: transparent; cursor: pointer; touch-action: pan-y pinch-zoom; }
   .work-card__open:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .work-card__open:focus-visible { outline: none; }
   .work-card:has(.work-card__open:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
   .work-card__summary {
     display: grid;
@@ -57,12 +59,14 @@
     inset: 0;
     z-index: -1;
     background: var(--surface);
-    transform: translateY(100%);
-    transition: transform 180ms cubic-bezier(.45, 0, .1, 1);
+    visibility: hidden;
+    transform: translateY(calc(100% + 2px));
+    transition: transform 180ms cubic-bezier(.45, 0, .1, 1), visibility 0s 180ms;
   }
   .work-card__summary:not([inert])::before {
+    visibility: visible;
     transform: none;
-    transition-duration: 240ms;
+    transition: transform 240ms cubic-bezier(.45, 0, .1, 1), visibility 0s;
   }
   .work-card__scroll, .work-card__actions {
     opacity: 0;
@@ -206,7 +210,7 @@
     <p class="work-card__body"></p>
   </article>
 </template>
-<script src="./work/content.js?v=16"></script>
+<script src="./work/content.js?v=17"></script>
 <script type="module">
   const content = window.GOMMA_WORK;
   const grid = document.querySelector('.work-grid');
@@ -426,9 +430,9 @@
     art.className = 'work-card__art';
     const media = document.createElement('div');
     media.className = 'work-card__media';
+    if (work.previewRatio) art.style.setProperty('--card-ratio', work.previewRatio);
     if (work.cover) {
       const { src, video, width, height, alt, position } = work.thumbnail || work.cover;
-      art.style.setProperty('--card-ratio', work.previewRatio || `${width} / ${height}`);
       const image = document.createElement('img');
       image.src = src;
       image.alt = alt;
@@ -442,7 +446,6 @@
         attachVideoPreview(card, open, media, video, `${work.title} motion preview`);
       }
     } else {
-      art.style.setProperty('--card-ratio', work.previewRatio);
       const frame = document.createElement('iframe');
       frame.src = work.preview;
       frame.title = work.previewLabel;
@@ -451,7 +454,10 @@
       frame.setAttribute('aria-hidden', 'true');
       media.append(frame);
       new ResizeObserver(() => {
-        frame.style.transform = `scale(${art.clientWidth / 900})`;
+        const scale = Math.min(art.clientWidth / 900, art.clientHeight / 860);
+        const x = (art.clientWidth - 900 * scale) / 2;
+        const y = (art.clientHeight - 860 * scale) / 2;
+        frame.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       }).observe(art);
     }
     art.append(media);
@@ -477,14 +483,6 @@
     if (next) location.href = libraryView(next.slug);
   }, { passive: true });
 
-  const row = parseFloat(getComputedStyle(grid).gridAutoRows);
-  const gap = parseFloat(getComputedStyle(grid).rowGap);
-  const cardObserver = new ResizeObserver((entries) => {
-    entries.forEach(({ target }) => {
-      target.style.gridRowEnd = `span ${Math.max(1, Math.ceil((target.getBoundingClientRect().height + gap) / (row + gap)))}`;
-    });
-  });
-  grid.querySelectorAll('.work-card').forEach((card) => cardObserver.observe(card));
 </script>
 
 </body>

@@ -30,7 +30,6 @@ window.GOMMA_WORK = {
       year: 2026,
       status: 'published',
       preview: './rodex/preview.html?v=artwork5',
-      previewRatio: '900 / 860',
       previewLabel: 'Rodex brand identity and logo design preview'
     },
     {
@@ -47,7 +46,6 @@ window.GOMMA_WORK = {
       ],
       status: 'published',
       preview: './barcamp/preview.html?v=3',
-      previewRatio: '900 / 860',
       previewLabel: 'BarCamp Hua Hin stage screen, social post, and poster'
     },
     {
@@ -71,7 +69,6 @@ window.GOMMA_WORK = {
         height: 640,
         alt: 'The complete red, wired heart illustration from the LOVELINK poster'
       },
-      previewRatio: '1 / 1',
       gallery: [
         { src: './lovelink/cover.webp', width: 1400, height: 850, alt: 'Close-up of the red heart device with electric blue detailing' },
         { src: './lovelink/artwork-2.webp', width: 1400, height: 780, alt: 'LOVELINK landscape illustration' }

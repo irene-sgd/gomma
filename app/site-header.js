@@ -27,4 +27,36 @@
       link.setAttribute('aria-current', 'page');
     }
   }
+
+  const position = () => Math.max(0, window.scrollY);
+  let lastY = position();
+  let turningPoint = lastY;
+  let direction = 0;
+  let height = header.offsetHeight;
+
+  function measureHeader() {
+    height = header.offsetHeight;
+    document.documentElement.style.setProperty('--site-header-height', `${height}px`);
+  }
+
+  measureHeader();
+  new ResizeObserver(measureHeader).observe(header);
+  header.addEventListener('focusin', () => header.removeAttribute('data-scroll-hidden'));
+
+  window.addEventListener('scroll', () => {
+    const y = position();
+    const nextDirection = Math.sign(y - lastY);
+    if (!nextDirection) return;
+    if (nextDirection !== direction) {
+      direction = nextDirection;
+      turningPoint = lastY;
+    }
+    lastY = y;
+
+    if (y <= height) {
+      header.removeAttribute('data-scroll-hidden');
+    } else if (Math.abs(y - turningPoint) >= 8) {
+      header.toggleAttribute('data-scroll-hidden', direction > 0 && !header.matches(':focus-within'));
+    }
+  }, { passive: true });
 })();

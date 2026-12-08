@@ -6,9 +6,9 @@
 <title>Get a quote — GØMMA Studio</title>
 <meta name="description" content="Tell GØMMA Studio who you are and we'll get in touch, or book a 15-minute meeting. A global design studio for culture, social causes, music, corporate and artist work.">
 <link rel="stylesheet" href="/app/design-system/tokens.css">
-<link rel="stylesheet" href="/app/site-header.css">
+<link rel="stylesheet" href="/app/site-header.css?v=4">
 <link rel="stylesheet" href="/work/navigation.css?v=3">
-<script src="/app/site-header.js" defer></script>
+<script src="/app/site-header.js?v=2" defer></script>
 <script src="/work/navigation.js?v=2" defer></script>
 <style>
   :root {
@@ -39,7 +39,7 @@
   .shell { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 8px; width: min(1200px, calc(100% - 16px)); margin: var(--space-6) auto var(--space-4); align-items: start; }
   .panel { background: var(--bg-elevated); border-radius: 8px; padding: 40px; }
 
-  .intro { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 40px; }
+  .intro { position: sticky; top: calc(var(--site-header-height, 0px) + var(--space-2)); display: flex; flex-direction: column; gap: 40px; }
   h1 { margin: 0 0 16px; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.98; letter-spacing: -0.03em; font-weight: 700; text-wrap: balance; }
   fieldset { border: 0; margin: 0 0 40px; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
   legend { padding: 0; margin: 0 0 4px; font-size: 24px; line-height: 1.25; font-weight: 700; float: left; width: 100%; }

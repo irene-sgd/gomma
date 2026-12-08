@@ -57,4 +57,4 @@ BarCamp Hua Hin is a published Brand identity project. The preview uses the stag
 
 ## Single-image covers
 
-A work can provide a cover image instead of an embedded preview. The library uses the cover’s intrinsic proportions by default, with optional aspect ratio and focal position overrides for an intentional crop. LOVELINK uses a square poster crop at rest and loops the original video on hover or keyboard focus. 3MVp uses the original square album cover. Both project pages show the supporting artwork.
+A work can provide a cover image instead of an embedded preview. The library uses square card frames by default. Image covers can set a focal position or a different aspect ratio for an intentional crop, and embedded artwork is centered within its frame. LOVELINK uses a square poster crop at rest and loops the original video on hover or keyboard focus. 3MVp uses the original square album cover. Both project pages show the supporting artwork.
