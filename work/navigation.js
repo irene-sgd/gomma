@@ -24,8 +24,8 @@
     touchLink = null;
     if (!link || !touch || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-    const readyToRead = link.matches('.work-card__summary[data-at-end] .work-card__details');
-    if (readyToRead || link === expandedLink) {
+    const opensProject = link.matches('.work-card__details');
+    if (opensProject || link === expandedLink) {
       collapseLabel();
       return;
     }

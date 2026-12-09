@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./app/site-header.css?v=4">
 <script src="./app/site-header.js?v=2" defer></script>
 <link rel="stylesheet" href="./work/navigation.css?v=3">
-  <script src="./work/navigation.js?v=2" defer></script>
+  <script src="./work/navigation.js?v=3" defer></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; min-height: 100%; background: var(--bg-base); color: var(--text-base); font-family: var(--font-ui); }
@@ -164,10 +164,8 @@
     }
   }
 
-  @media (max-width: 700px), (hover: none), (pointer: coarse) {
-    .work-card__summary[data-at-end] .work-card__details { grid-template-columns: var(--nav-expanded-icon-track) 1fr; }
-    .work-card__summary[data-at-end] .work-card__details .icon-nav-link__label { opacity: 1; }
-  }
+  .work-card__summary[data-at-end] .work-card__details { grid-template-columns: var(--nav-expanded-icon-track) 1fr; }
+  .work-card__summary[data-at-end] .work-card__details .icon-nav-link__label { opacity: 1; }
 
   @media (max-width: 600px) {
     .work-grid { grid-template-columns: minmax(0, 1fr); }
@@ -186,7 +184,7 @@
   <nav class="work-types" aria-label="Work types"></nav>
   <div class="work-grid" aria-label="Work"></div>
 </main>
-<footer class="site-footer" data-pair="ground">
+<footer id="site-footer" class="site-footer" data-pair="ground">
   <nav class="site-footer__links" aria-label="Social media and contact">
     <a class="icon-nav-link" href="https://www.youtube.com/@gomma.studio" aria-label="YouTube @gomma.studio">
       <svg class="site-footer__brand" aria-hidden="true"><use href="./app/footer-brands.svg#youtube"/></svg>
@@ -202,7 +200,7 @@
     </a>
   </nav>
   <div class="site-footer__location">
-    <p>We’re a global studio.</p>
+    <p>We’re a design studio building brands that stay true to who they are as they move across cultures.</p>
     <p>Artist residency and studio visits at <span class="site-footer__place">Gømma Hus</span>.</p>
   </div>
 </footer>
@@ -392,9 +390,10 @@
     scrollArea.setAttribute('aria-label', `${work.title} summary`);
     function updateScrollState() {
       const hasOverflow = scrollArea.scrollHeight - scrollArea.clientHeight > 2;
-      const moreBelow = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight > 2;
-      scrollArea.toggleAttribute('data-more-below', moreBelow);
-      summary.toggleAttribute('data-at-end', hasOverflow && !moreBelow);
+      const remaining = scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight;
+      const revealDistance = Math.min(24, (scrollArea.scrollHeight - scrollArea.clientHeight) / 2);
+      scrollArea.toggleAttribute('data-more-below', remaining > 2);
+      summary.toggleAttribute('data-at-end', hasOverflow && remaining <= revealDistance);
     }
     scrollArea.addEventListener('scroll', updateScrollState, { passive: true });
     new ResizeObserver(updateScrollState).observe(scrollArea);
