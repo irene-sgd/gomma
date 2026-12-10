@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FinanceView } from "@/components/finance/finance-app"
+import { MarketingView } from "@/components/marketing/marketing-app"
 import { ExecutiveTab } from "@/components/dashboard/executive-tab"
 import { FinanceTab } from "@/components/dashboard/finance-tab"
 import { LeadsView } from "@/components/dashboard/leads-view"
@@ -121,6 +122,8 @@ export function DashboardApp() {
           <LeadsView token={token} />
         ) : activeKey === "finance" ? (
           <FinanceView />
+        ) : activeKey === "marketing" ? (
+          <MarketingView />
         ) : (
           <>
             <ProjectHeader

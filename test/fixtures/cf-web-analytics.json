@@ -1,0 +1,259 @@
+{
+ "recorded": "2026-12-10",
+ "timeZone": "Asia/Bangkok",
+ "days": [
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09"
+ ],
+ "daysResponse": {
+  "data": {
+   "viewer": {
+    "accounts": [
+     {
+      "p0": [
+       {
+        "count": 126,
+        "dimensions": {
+         "requestPath": "/rodex/preview.html"
+        }
+       },
+       {
+        "count": 54,
+        "dimensions": {
+         "requestPath": "/index.html"
+        }
+       },
+       {
+        "count": 42,
+        "dimensions": {
+         "requestPath": "/"
+        }
+       },
+       {
+        "count": 27,
+        "dimensions": {
+         "requestPath": "/rodex/index.html"
+        }
+       },
+       {
+        "count": 7,
+        "dimensions": {
+         "requestPath": "/pricing/"
+        }
+       },
+       {
+        "count": 1,
+        "dimensions": {
+         "requestPath": "/quote/"
+        }
+       }
+      ],
+      "p1": [
+       {
+        "count": 51,
+        "dimensions": {
+         "requestPath": "/barcamp/preview.html"
+        }
+       },
+       {
+        "count": 48,
+        "dimensions": {
+         "requestPath": "/rodex/preview.html"
+        }
+       },
+       {
+        "count": 33,
+        "dimensions": {
+         "requestPath": "/"
+        }
+       },
+       {
+        "count": 17,
+        "dimensions": {
+         "requestPath": "/index.html"
+        }
+       },
+       {
+        "count": 7,
+        "dimensions": {
+         "requestPath": "/pricing/"
+        }
+       },
+       {
+        "count": 3,
+        "dimensions": {
+         "requestPath": "/lovelink/index.html"
+        }
+       },
+       {
+        "count": 3,
+        "dimensions": {
+         "requestPath": "/barcamp/index.html"
+        }
+       },
+       {
+        "count": 3,
+        "dimensions": {
+         "requestPath": "/3mvp/index.html"
+        }
+       },
+       {
+        "count": 1,
+        "dimensions": {
+         "requestPath": "/quote/"
+        }
+       }
+      ],
+      "p2": [
+       {
+        "count": 10,
+        "dimensions": {
+         "requestPath": "/barcamp/preview.html"
+        }
+       },
+       {
+        "count": 10,
+        "dimensions": {
+         "requestPath": "/rodex/preview.html"
+        }
+       },
+       {
+        "count": 9,
+        "dimensions": {
+         "requestPath": "/"
+        }
+       },
+       {
+        "count": 1,
+        "dimensions": {
+         "requestPath": "/pricing/"
+        }
+       },
+       {
+        "count": 1,
+        "dimensions": {
+         "requestPath": "/index.html"
+        }
+       }
+      ],
+      "r0": [
+       {
+        "dimensions": {
+         "refererHost": ""
+        },
+        "sum": {
+         "visits": 29
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "r1": [
+       {
+        "dimensions": {
+         "refererHost": ""
+        },
+        "sum": {
+         "visits": 25
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "r2": [
+       {
+        "dimensions": {
+         "refererHost": ""
+        },
+        "sum": {
+         "visits": 7
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "bing.com"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "t0": [
+       {
+        "count": 257,
+        "sum": {
+         "visits": 29
+        }
+       }
+      ],
+      "t1": [
+       {
+        "count": 166,
+        "sum": {
+         "visits": 25
+        }
+       }
+      ],
+      "t2": [
+       {
+        "count": 31,
+        "sum": {
+         "visits": 8
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "errors": null
+ },
+ "windowResponse": {
+  "data": {
+   "viewer": {
+    "accounts": [
+     {
+      "w30": [
+       {
+        "count": 750,
+        "sum": {
+         "visits": 170
+        }
+       }
+      ],
+      "w7": [
+       {
+        "count": 698,
+        "sum": {
+         "visits": 129
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "errors": null
+ }
+}

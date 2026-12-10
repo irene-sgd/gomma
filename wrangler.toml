@@ -19,6 +19,18 @@ binding = "LEDGER_DB"
 database_name = "finance-dashboard"
 database_id = "fa7ac0b7-e3c2-4599-99cc-91012dade3c4"
 
+# Marketing engine: brands, connections, metric points and sync runs. Schema in migrations/marketing.
+# src/marketing/store.js is the only code that touches it, and scopes every brand query by brand_id.
+[[d1_databases]]
+binding = "MARKETING_DB"
+database_name = "gomma-marketing"
+database_id = "689254ae-cd88-4c16-bff0-5fe463950698"
+migrations_dir = "migrations/marketing"
+
+# Marketing collection, hourly at minute 7. Account-wide cron triggers before this: 0 of 5 (checked 2026-12-10).
+[triggers]
+crons = ["7 * * * *"]
+
 [[ratelimits]]
 name = "INTAKE_LIMITER"
 namespace_id = "1001"
@@ -36,7 +48,8 @@ namespace_id = "1002"
 # Secrets (set in Cloudflare, never here): NOTION_TOKEN, ANTHROPIC_API_KEY,
 # GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY,
 # GOOGLE_FORECAST_SPREADSHEET_ID (GØMMA Studio Financial Model, Forecast tab),
-# FINANCE_ALLOWED_EMAIL (the one Google email allowed to read /api/finance)
+# FINANCE_ALLOWED_EMAIL (the one Google email allowed to read /api/finance and /api/marketing),
+# CF_ANALYTICS_API_TOKEN (read-only Account Analytics token for the marketing collector)
 [vars]
 CF_ACCESS_TEAM_DOMAIN = "autumn-queen-432d.cloudflareaccess.com"
 CF_ACCESS_AUD = "c116b0199868acbd62d7379c83859a6d9393ae54960ea86c570e691a088e9ab4"

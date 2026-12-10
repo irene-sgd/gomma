@@ -35,6 +35,14 @@ export function ProjectNav({
         >
           Finance
         </Button>
+        <Button
+          variant="ghost"
+          aria-current={activeKey === "marketing" ? "page" : undefined}
+          onClick={() => onSelect("marketing")}
+          className="h-9 justify-start rounded-sm px-3 aria-[current=page]:bg-(--pair-raised-surface) aria-[current=page]:text-foreground"
+        >
+          Marketing
+        </Button>
         {projects.map((p) => (
           <Button
             key={p.key}
