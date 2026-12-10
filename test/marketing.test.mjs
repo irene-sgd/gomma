@@ -357,10 +357,18 @@ test('AI summary: written from stored figures with the model, prompt and length 
   assert.deepEqual([call.body.model, call.body.max_tokens, call.body.system, call.body.output_config], [settings.model, settings.max_tokens, settings.system_prompt, { effort: settings.effort }]);
   assert.equal(settings.effort, 'low');
   const input = JSON.parse(call.body.messages[0].content);
-  assert.deepEqual(input.ranges.map((r) => r.range), ['7 days', '30 days']);
-  const thirty = input.ranges[1];
-  assert.deepEqual(thirty.page_views, { value: 750, period_before: 130 });
-  assert.deepEqual(thirty.daily.at(-1), ['2026-12-09', 8, 31, null, null]);
+  assert.deepEqual(input.already_on_screen.map((r) => r.range), ['7 days', '30 days']);
+  assert.deepEqual(input.already_on_screen[1].page_views, [750, 130]);
+  assert.equal(input.site_context, settings.site_context);
+  assert.match(settings.site_context, /preview\.html/);
+  // The whole stored history underneath the tiles: every day, and pages and referrers by week.
+  assert.deepEqual(input.history.daily, [['2026-12-07', 'Mon', 29, 257], ['2026-12-08', 'Tue', 25, 166], ['2026-12-09', 'Wed', 8, 31]]);
+  assert.deepEqual(input.history.weeks_start_monday, ['2026-12-07']);
+  assert.deepEqual([input.history.weekly_visits, input.history.weekly_page_views], [[62], [454]]);
+  const views = Object.fromEntries(input.history.page_views_by_path_and_week.map(([path, ...w]) => [path, w]));
+  const stored = db.raw.prepare("SELECT SUM(value) AS n FROM metric_points WHERE metric = 'page_views' AND dimension = 'path' AND dimension_value = '/'").get().n;
+  assert.deepEqual(views['/'], [stored]);
+  assert.ok(input.history.visits_by_referrer_and_week.some(([host]) => host === '(direct)'));
   assert.ok(!JSON.stringify(input).includes('model-key'));
   const row = db.raw.prepare('SELECT * FROM summaries').get();
   assert.deepEqual([row.text, row.data_to, row.input_tokens, row.output_tokens], ['Visits rose.', '2026-12-09', 900, 80]);

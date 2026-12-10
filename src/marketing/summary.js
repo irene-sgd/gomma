@@ -1,8 +1,8 @@
 // AI summary for the Marketing tab. Runs on the cron after the sync, never on page load.
-// It reads only stored figures (the same report the tab shows, for every report range), and its model,
-// prompt, length and schedule come from summary_settings. A new summary is written at most once per
+// It reads only stored figures (the whole stored history, see summaryInput), and its model, prompt,
+// effort, length, schedule and site notes come from summary_settings. A new summary is written at most once per
 // schedule_minutes, and only when the figures changed since the last one.
-import { buildReport, periodsFor, SUMMARY_RUN } from './report.js';
+import { buildReport, periodsFor, SUMMARY_RUN, WEB } from './report.js';
 
 export { SUMMARY_RUN };
 
@@ -10,26 +10,68 @@ const ENDPOINT = 'https://api.anthropic.com/v1/messages';
 
 export class SummaryError extends Error {}
 
-// The figures the model reads: compact, and nothing the tab doesn't also show.
-export function summaryInput(reports) {
-  const value = (f) => (f ? f.value : null);
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const TOP_PATHS = 15;
+const TOP_REFERRERS = 10;
+const weekday = (ymd) => WEEKDAYS[new Date(`${ymd}T00:00:00Z`).getUTCDay()];
+const weekStart = (ymd) => {
+  const d = new Date(`${ymd}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+
+// Weekly rows for one dimension: the most viewed values over the whole history, one count per week.
+function byWeek(rows, weeks, limit) {
+  const totals = new Map();
+  const cells = new Map();
+  for (const r of rows) {
+    totals.set(r.dimension_value, (totals.get(r.dimension_value) || 0) + r.value);
+    const k = `${r.dimension_value}|${weekStart(r.date)}`;
+    cells.set(k, (cells.get(k) || 0) + r.value);
+  }
+  return [...totals.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([name]) => [name, ...weeks.map((w) => cells.get(`${name}|${w}`) || 0)]);
+}
+
+// What the model reads. The tiles' own figures are included only so it knows what the owner already
+// sees; the rest is the stored history underneath them: every day, and pages and referrers by week,
+// so the model can judge what is normal before calling anything unusual. site_context is the owner's
+// own notes on how the site is built, from summary_settings.
+export function summaryInput(reports, history, settings) {
   const first = reports[0];
+  const totals = (metric) => new Map(history.filter((r) => r.metric === metric && r.dimension === '').map((r) => [r.date, r.value]));
+  const visits = totals('visits');
+  const views = totals('page_views');
+  const days = [...visits.keys()].sort();
+  const weeks = [...new Set(days.map(weekStart))];
+  const weekTotal = (map, w) => days.filter((d) => weekStart(d) === w).reduce((t, d) => t + (map.get(d) || 0), 0);
+  const of = (metric, dimension) => history.filter((r) => r.metric === metric && r.dimension === dimension);
   return {
     brand: first.brand.name,
     today: first.to,
+    today_is_partial: true,
     source: 'Cloudflare Web Analytics',
-    ranges: reports.map((r) => ({
+    site_context: settings.site_context || null,
+    already_on_screen: reports.map((r) => ({
       range: r.range.label,
-      from: r.from,
-      to: r.to,
-      period_before: { from: r.previous.from, to: r.previous.to, fully_stored: r.previous.complete },
-      visits: r.kpis.visits && { value: r.kpis.visits.value, period_before: r.kpis.visits.previous },
-      page_views: r.kpis.page_views && { value: r.kpis.page_views.value, period_before: r.kpis.page_views.previous },
-      daily_columns: ['date', 'visits', 'page_views', 'visits_period_before', 'page_views_period_before'],
-      daily: r.daily.map((d) => [d.date, value(d.visits), value(d.page_views), d.prev_visits, d.prev_page_views]),
-      top_pages: r.top_pages.map((p) => [p.path, p.page_views.value]),
-      top_referrers: r.top_referrers.map((p) => [p.referrer, p.visits.value]),
+      visits: r.kpis.visits && [r.kpis.visits.value, r.kpis.visits.previous],
+      page_views: r.kpis.page_views && [r.kpis.page_views.value, r.kpis.page_views.previous],
+      top_pages: r.top_pages.slice(0, 5).map((p) => p.path),
+      top_referrers: r.top_referrers.slice(0, 5).map((p) => p.referrer),
     })),
+    history: {
+      from: days[0] ?? null,
+      to: days.at(-1) ?? null,
+      daily_columns: ['date', 'weekday', 'visits', 'page_views'],
+      daily: days.map((d) => [d, weekday(d), visits.get(d) ?? null, views.get(d) ?? null]),
+      weeks_start_monday: weeks,
+      weekly_visits: weeks.map((w) => weekTotal(visits, w)),
+      weekly_page_views: weeks.map((w) => weekTotal(views, w)),
+      page_views_by_path_and_week: byWeek(of('page_views', 'path'), weeks, TOP_PATHS),
+      visits_by_referrer_and_week: byWeek(of('visits', 'referrer'), weeks, TOP_REFERRERS),
+    },
   };
 }
 
@@ -79,7 +121,10 @@ export async function summarizeBrand(env, store, catalog, { now = () => new Date
     reports.push(buildReport({ scope, range, catalog, connections, runs, points, now: at }));
   }
   if (!reports.length || !reports.some((r) => r.has_data)) return 'no_data';
-  const input = summaryInput(reports);
+  const today = reports[0].to;
+  const oldest = (await store.oldestDay(WEB)) ?? reports[0].from;
+  const history = await store.points({ from: oldest, to: today, metrics: ['visits', 'page_views'] });
+  const input = summaryInput(reports, history.filter((r) => r.source === WEB), settings);
   const inputHash = await sha256(JSON.stringify({ model: settings.model, prompt: settings.system_prompt, input }));
   if (last?.input_hash === inputHash) return 'unchanged';
 

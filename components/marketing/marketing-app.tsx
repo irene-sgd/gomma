@@ -160,7 +160,7 @@ export function MarketingView() {
               <p className="text-xs text-(--ink-soft)">Written {syncTime(data.summary.generated_at, tz)}</p>
             </div>
             <div className="flex max-w-3xl flex-col gap-2 text-base">
-              {data.summary.text.split(/\n\s*\n/).map((para, i) => (
+              {data.summary.text.split(/\n+/).filter((l) => l.trim()).map((para, i) => (
                 <p key={i}>{para.trim()}</p>
               ))}
             </div>

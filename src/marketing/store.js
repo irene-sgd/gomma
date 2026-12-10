@@ -115,7 +115,7 @@ export function brandStore(env, scope) {
 
     async summarySettings() {
       return db.prepare(
-        'SELECT enabled, model, schedule_minutes, max_tokens, effort, secret_ref, system_prompt FROM summary_settings WHERE brand_id = ?1',
+        'SELECT enabled, model, schedule_minutes, max_tokens, effort, secret_ref, system_prompt, site_context FROM summary_settings WHERE brand_id = ?1',
       ).bind(b).first();
     },
 
