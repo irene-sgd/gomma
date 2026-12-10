@@ -27,8 +27,11 @@ import {
   count,
   dayLabel,
   fetchMarketing,
+  sendVerdict,
   syncTime,
   type Compared,
+  type Signal,
+  type Verdict,
   type Figure,
   type MarketingData,
 } from "@/lib/marketing"
@@ -47,6 +50,7 @@ export function MarketingView() {
   // null asks the API for its first configured range.
   const [range, setRange] = useState<string | null>(null)
   const [result, setResult] = useState<{ range: string | null; data?: MarketingData; error?: boolean } | null>(null)
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -56,7 +60,7 @@ export function MarketingView() {
     return () => {
       cancelled = true
     }
-  }, [range])
+  }, [range, reload])
 
   const ranges = result?.data?.ranges ?? []
   const active = range ?? result?.data?.range.key
@@ -147,6 +151,11 @@ export function MarketingView() {
             {s.label} last sync failed: {s.last_error}
           </p>
         ))}
+        {data.signals_error && (
+          <p role="alert" data-pair="warning" className="rounded-lg bg-(--surface) px-4 py-3 text-(--ink)">
+            Signals were not updated: {data.signals_error}
+          </p>
+        )}
         {data.summary_error && (
           <p role="alert" data-pair="warning" className="rounded-lg bg-(--surface) px-4 py-3 text-(--ink)">
             The AI summary was not updated: {data.summary_error}
@@ -167,9 +176,14 @@ export function MarketingView() {
           </TintSurface>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        {data.signals.length > 0 && (
+          <Signals signals={data.signals} timeZone={tz} onDecided={() => setReload((n) => n + 1)} />
+        )}
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Kpi label="Visits" figure={data.kpis.visits} origin={origin(data.kpis.visits)} />
           <Kpi label="Page views" figure={data.kpis.page_views} origin={origin(data.kpis.page_views)} />
+          <Kpi label="Quote requests" figure={data.kpis.quote_requests} origin={origin(data.kpis.quote_requests)} />
         </div>
 
         <Card>
@@ -240,6 +254,72 @@ export function MarketingView() {
         </div>
       </div>
     </Shell>
+  )
+}
+
+const OUTCOME = { up: "Rose", down: "Fell", flat: "No change" } as const
+
+function Signals({ signals, timeZone, onDecided }: { signals: Signal[]; timeZone: string; onDecided: () => void }) {
+  const [busy, setBusy] = useState<number | null>(null)
+  const [failed, setFailed] = useState<number | null>(null)
+  const decide = (id: number, verdict: Verdict) => {
+    setBusy(id)
+    setFailed(null)
+    sendVerdict(BRAND, id, verdict)
+      .then(onDecided)
+      .catch(() => setFailed(id))
+      .finally(() => setBusy(null))
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <SectionLabel>Signals</SectionLabel>
+      </CardHeader>
+      <CardContent>
+        <ul className="flex flex-col gap-6">
+          {signals.map((s) => (
+            <li key={s.id} className="flex flex-col gap-1">
+              <p className="font-bold">
+                {s.label}
+                {s.subject && <span className="font-normal text-ink-soft">, {s.subject}</span>}
+              </p>
+              {s.explanation && <p>{s.explanation}</p>}
+              {s.action && <p className="font-bold">Next: <span className="font-normal">{s.action}</span></p>}
+              {s.status === "open" ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy === s.id}
+                    onClick={() => decide(s.id, "done")}
+                    className={buttonVariants({ size: "sm" })}
+                  >
+                    Done
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === s.id}
+                    onClick={() => decide(s.id, "not_useful")}
+                    className={buttonVariants({ variant: "secondary", size: "sm" })}
+                  >
+                    Not useful
+                  </button>
+                  {failed === s.id && (
+                    <p role="alert" className="text-sm text-ink-soft">Not saved. Try again.</p>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-ink-soft">
+                  Done {s.decided_at ? syncTime(s.decided_at, timeZone) : ""}
+                  {s.outcome && s.outcome_facts
+                    ? `. ${OUTCOME[s.outcome]}: ${count(s.outcome_facts.before.value)} before, ${count(s.outcome_facts.after.value)} after`
+                    : ", checking the effect"}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
   )
 }
 

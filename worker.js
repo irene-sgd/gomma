@@ -2,7 +2,7 @@ import { handleEstimate } from './src/estimate.js';
 import { handleFinance } from './src/finance/api.js';
 import { handleReports } from './src/finance/reports.js';
 import { handleIntake } from './src/intake.js';
-import { handleMarketing } from './src/marketing/api.js';
+import { handleMarketing, handleSignalVerdict } from './src/marketing/api.js';
 import { runMarketingSync } from './src/marketing/sync.js';
 import { handleScreeningApi } from './src/screening-api.js';
 
@@ -14,6 +14,7 @@ export default {
     if (url.pathname === '/api/finance') return handleFinance(request, env);
     if (url.pathname.startsWith('/api/finance/reports')) return handleReports(request, env);
     if (url.pathname === '/api/marketing') return handleMarketing(request, env);
+    if (url.pathname === '/api/marketing/signals') return handleSignalVerdict(request, env);
     if (url.pathname === '/api/estimate') return handleEstimate(request, env);
     if (url.pathname === '/api/screening/start') return handleScreeningApi(request, env, 'start');
     if (url.pathname === '/api/screening/sync') return handleScreeningApi(request, env, 'sync');

@@ -2,6 +2,7 @@ import { json } from './http.js';
 import { countRecentScreenings, createLeadPage, findRecentDuplicate, uploadLeadAttachment } from './notion.js';
 import { startScreening } from './screening.js';
 import { validateLead } from './validate.js';
+import { recordArrival } from './marketing/arrivals.js';
 
 const MAX_FILE = 20 * 1024 * 1024;
 const MAX_FILES = 5;
@@ -105,6 +106,10 @@ export async function handleIntake(request, env, ctx) {
       uploaded.push(await uploadLeadAttachment(env, attachment));
     }
     const pageId = await createLeadPage(env, lead, uploaded);
+    // Marketing attribution is a side record: it never blocks or fails the request.
+    if (env.MARKETING_DB) {
+      ctx.waitUntil(recordArrival(env, env.ALLOWED_ORIGIN, body.came_from).catch((e) => console.error('arrival', e.message)));
+    }
     if (env.AUTO_SCREEN === 'true') {
       ctx.waitUntil(autoScreen(env, pageId, lead).catch((e) => console.error('autoScreen', e.message)));
     }

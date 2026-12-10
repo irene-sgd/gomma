@@ -12,6 +12,23 @@ export type SourceState = {
   link: { label: string; url: string } | null
 }
 
+export type Signal = {
+  id: number
+  rule: string
+  label: string
+  subject: string | null
+  detected_on: string
+  facts: Record<string, unknown>
+  status: "open" | "done"
+  explanation: string | null
+  action: string | null
+  decided_at: string | null
+  outcome: "up" | "down" | "flat" | null
+  outcome_facts: { before: { value: number }; after: { value: number } } | null
+}
+
+export type Verdict = "done" | "not_useful"
+
 export type Range = { key: string; label: string; days: number }
 
 export type MarketingData = {
@@ -26,7 +43,9 @@ export type MarketingData = {
   sources: SourceState[]
   summary: { text: string; generated_at: string; data_to: string; model: string } | null
   summary_error: string | null
-  kpis: { visits: Compared | null; page_views: Compared | null }
+  signals: Signal[]
+  signals_error: string | null
+  kpis: { visits: Compared | null; page_views: Compared | null; quote_requests: Compared | null }
   daily: {
     date: string
     visits: Figure | null
@@ -48,6 +67,16 @@ export async function fetchMarketing(
   })
   if (!res.ok) throw new Error(String(res.status))
   return res.json()
+}
+
+export async function sendVerdict(brand: string, id: number, verdict: Verdict) {
+  const res = await fetch(`${API_BASE}/api/marketing/signals?${new URLSearchParams({ brand })}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, verdict }),
+  })
+  if (!res.ok) throw new Error(String(res.status))
 }
 
 export const count = (n: number) => Math.round(n).toLocaleString("en")

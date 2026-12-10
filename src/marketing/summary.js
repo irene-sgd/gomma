@@ -39,7 +39,27 @@ function byWeek(rows, weeks, limit) {
 // sees; the rest is the stored history underneath them: every day, and pages and referrers by week,
 // so the model can judge what is normal before calling anything unusual. site_context is the owner's
 // own notes on how the site is built, from summary_settings.
-export function summaryInput(reports, history, settings) {
+// Quote requests by week with how they split (budget, timeline, deliverables, screening, where they came
+// from), and revenue against the forecast by month. Counts and totals only.
+export function businessInput(rows, weeks) {
+  const quotes = rows.filter((r) => r.metric === 'quote_requests');
+  if (!quotes.length && !rows.some((r) => r.metric === 'revenue')) return null;
+  const weekly = (filter) => weeks.map((w) => quotes.filter((r) => filter(r) && weekStart(r.date) === w).reduce((t, r) => t + r.value, 0));
+  const splits = {};
+  for (const dim of [...new Set(quotes.map((r) => r.dimension).filter(Boolean))]) {
+    splits[dim] = byWeek(quotes.filter((r) => r.dimension === dim), weeks, TOP_PATHS);
+  }
+  const months = [...new Set(rows.filter((r) => r.metric === 'revenue').map((r) => r.date.slice(0, 7)))].sort();
+  const rev = (m, kind) => rows.find((r) => r.metric === 'revenue' && r.date.slice(0, 7) === m && r.dimension_value === kind)?.value ?? null;
+  return {
+    quote_requests_weekly: weekly((r) => r.dimension === ''),
+    quote_requests_by_week: splits,
+    revenue_columns: ['month', 'actual', 'forecast'],
+    revenue_by_month: months.map((m) => [m, rev(m, 'actual'), rev(m, 'forecast')]),
+  };
+}
+
+export function summaryInput(reports, history, settings, business = []) {
   const first = reports[0];
   const totals = (metric) => new Map(history.filter((r) => r.metric === metric && r.dimension === '').map((r) => [r.date, r.value]));
   const visits = totals('visits');
@@ -72,6 +92,7 @@ export function summaryInput(reports, history, settings) {
       page_views_by_path_and_week: byWeek(of('page_views', 'path'), weeks, TOP_PATHS),
       visits_by_referrer_and_week: byWeek(of('visits', 'referrer'), weeks, TOP_REFERRERS),
     },
+    business: businessInput(business, weeks),
   };
 }
 
@@ -124,7 +145,8 @@ export async function summarizeBrand(env, store, catalog, { now = () => new Date
   const today = reports[0].to;
   const oldest = (await store.oldestDay(WEB)) ?? reports[0].from;
   const history = await store.points({ from: oldest, to: today, metrics: ['visits', 'page_views'] });
-  const input = summaryInput(reports, history.filter((r) => r.source === WEB), settings);
+  const business = await store.points({ from: `${oldest.slice(0, 7)}-01`, to: today, metrics: ['quote_requests', 'revenue'] });
+  const input = summaryInput(reports, history.filter((r) => r.source === WEB), settings, business);
   const inputHash = await sha256(JSON.stringify({ model: settings.model, prompt: settings.system_prompt, input }));
   if (last?.input_hash === inputHash) return 'unchanged';
 

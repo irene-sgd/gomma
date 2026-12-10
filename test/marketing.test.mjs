@@ -102,7 +102,7 @@ test('sync writes points and a success run; the token is sent as a bearer header
   const { db, env } = setup();
   const { calls, fetchImpl } = fixtureFetch();
   const results = await runMarketingSync(env, { now: () => NOW, collectors: fixtureCollector(fetchImpl) });
-  assert.deepEqual(results.map((r) => [r.source, r.status]), [['cloudflare_web_analytics', 'success'], ['ai_summary', 'disabled']]);
+  assert.deepEqual(results.map((r) => [r.source, r.status]), [['cloudflare_web_analytics', 'success'], ['signals', 'success'], ['ai_summary', 'disabled']]);
   assert.ok(calls.every((c) => c.auth === 'Bearer test-token' && !JSON.stringify(c.body).includes('test-token')));
   const run = db.raw.prepare('SELECT * FROM sync_runs').get();
   assert.equal(run.status, 'success');
@@ -122,7 +122,7 @@ test('re-syncing the same days upserts: same rows, no duplicates, newer synced_a
   const second = db.raw.prepare('SELECT brand_id, source, metric, dimension, dimension_value, date, value FROM metric_points ORDER BY 1,2,3,4,5,6').all();
   assert.deepEqual(second, first);
   assert.equal(db.raw.prepare('SELECT COUNT(DISTINCT synced_at) AS n FROM metric_points').get().n, 1);
-  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM sync_runs WHERE status = 'success'").get().n, 2);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM sync_runs WHERE status = 'success' AND source = 'cloudflare_web_analytics'").get().n, 2);
 });
 
 test('a point written twice in one sync keeps one row with the later value', async () => {
@@ -156,7 +156,7 @@ test('a failed sync records an error run and leaves earlier points alone', async
   const failing = { cloudflare_web_analytics: async () => { throw new CollectorError('Analytics API returned HTTP 401'); } };
   const results = await runMarketingSync(env, { now: () => NOW, collectors: failing });
   assert.equal(results.find((r) => r.source === 'cloudflare_web_analytics').status, 'error');
-  const run = db.raw.prepare('SELECT * FROM sync_runs ORDER BY id DESC').get();
+  const run = db.raw.prepare("SELECT * FROM sync_runs WHERE source = 'cloudflare_web_analytics' ORDER BY id DESC").get();
   assert.equal(run.status, 'error');
   assert.match(run.error, /401/);
   assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM metric_points').get().n, before);
@@ -247,7 +247,7 @@ test('API: no data says so, with no numbers', async () => {
   const { env } = setup();
   const body = await (await api(env, 'brand=gomma&range=7d')).json();
   assert.equal(body.has_data, false);
-  assert.deepEqual(body.kpis, { visits: null, page_views: null });
+  assert.deepEqual(body.kpis, { visits: null, page_views: null, quote_requests: null });
   assert.ok(body.daily.every((d) => d.visits === null && d.page_views === null));
   assert.deepEqual(body.top_pages, []);
   assert.deepEqual(body.top_referrers, []);
@@ -417,5 +417,5 @@ test('AI summary: a failure is recorded and shown, and the last good summary sta
   // The cron keeps going when the summary fails.
   const { fetchImpl } = fixtureFetch();
   const results = await runMarketingSync({ ...env, ANTHROPIC_API_KEY: '' }, { now: () => later, collectors: fixtureCollector(fetchImpl) });
-  assert.deepEqual(results.map((r) => r.status), ['success', 'error']);
+  assert.deepEqual(results.map((r) => [r.source, r.status]), [['cloudflare_web_analytics', 'success'], ['signals', 'error'], ['ai_summary', 'error']]);
 });

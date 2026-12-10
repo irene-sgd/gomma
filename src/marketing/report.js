@@ -59,7 +59,18 @@ function top(rows, key, metric) {
     .map(([name, g]) => ({ [key]: name, [metric]: figure(g.value, g.source, g.synced_at) }));
 }
 
-export function buildReport({ scope, range, catalog, connections, runs, points, summary = null, now }) {
+export const SIGNALS_RUN = 'signals';
+export const QUOTES = 'quote_requests';
+
+// One signal as the page shows it: what was found, the model's explanation and action, and for a done
+// one the measured outcome.
+export const signalView = (s) => ({
+  id: s.id, rule: s.rule, label: s.label, subject: s.subject || null, detected_on: s.detected_on,
+  facts: JSON.parse(s.facts_json), status: s.status, explanation: s.explanation, action: s.action,
+  decided_at: s.decided_at, outcome: s.outcome, outcome_facts: s.outcome_json ? JSON.parse(s.outcome_json) : null,
+});
+
+export function buildReport({ scope, range, catalog, connections, runs, points, summary = null, signals = [], now }) {
   const p = periodsFor(range, scope.timezone, now);
   const web = points.filter((r) => r.source === WEB);
   const inCur = (r) => r.date >= p.from && r.date <= p.to;
@@ -83,6 +94,18 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     const synced = cur ? cur.synced_at : daily.reduce((at, r) => latest(at, r.synced_at), null);
     return { ...figure(value, WEB, synced), previous, change: previous === null ? null : value - previous };
   };
+
+  // Quote requests in the period and the one before, from their daily totals (zero days are stored).
+  const quoteTotals = points.filter((r) => r.source === QUOTES && r.metric === QUOTES && r.dimension === '');
+  const quoteDays = new Set(quoteTotals.map((r) => r.date));
+  const quotes = (() => {
+    const daily = quoteTotals.filter(inCur);
+    if (!daily.length) return null;
+    const value = sum(daily);
+    const previous = p.prevDays.every((d) => quoteDays.has(d)) ? sum(quoteTotals.filter(inPrev)) : null;
+    const synced = daily.reduce((at, r) => latest(at, r.synced_at), null);
+    return { ...figure(value, QUOTES, synced), previous, change: previous === null ? null : value - previous };
+  })();
 
   const byDate = (metric) => new Map(totals(metric).map((r) => [r.date, r]));
   const visits = byDate('visits');
@@ -112,7 +135,9 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     sources: sourceStatuses(catalog.sources, connections, runs, now),
     summary_error: runs[SUMMARY_RUN]?.last_status === 'error' ? runs[SUMMARY_RUN].last_error : null,
     summary: summary ? { text: summary.text, generated_at: summary.generated_at, data_to: summary.data_to, model: summary.model } : null,
-    kpis: { visits: kpi('visits'), page_views: kpi('page_views') },
+    signals_error: runs[SIGNALS_RUN]?.last_status === 'error' ? runs[SIGNALS_RUN].last_error : null,
+    signals: signals.map(signalView),
+    kpis: { visits: kpi('visits'), page_views: kpi('page_views'), quote_requests: quotes },
     daily,
     top_pages: top(cur.filter((r) => r.metric === 'page_views' && r.dimension === 'path'), 'path', 'page_views'),
     top_referrers: top(cur.filter((r) => r.metric === 'visits' && r.dimension === 'referrer'), 'referrer', 'visits'),

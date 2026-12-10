@@ -18,6 +18,13 @@ export async function brandScope(env, slug) {
   return asScope(row);
 }
 
+// The brand that owns a site, for attributing a quote request by the site that sent it.
+export async function brandScopeForDomain(env, domain) {
+  if (typeof domain !== 'string' || !domain) return null;
+  const row = await database(env).prepare('SELECT id, slug, name, timezone FROM brands WHERE domain = ?1').bind(domain).first();
+  return asScope(row);
+}
+
 export async function allBrandScopes(env) {
   const { results } = await database(env).prepare('SELECT id, slug, name, timezone FROM brands ORDER BY id').all();
   return results.map(asScope);
@@ -115,7 +122,7 @@ export function brandStore(env, scope) {
 
     async summarySettings() {
       return db.prepare(
-        'SELECT enabled, model, schedule_minutes, max_tokens, effort, secret_ref, system_prompt, site_context FROM summary_settings WHERE brand_id = ?1',
+        'SELECT enabled, model, schedule_minutes, max_tokens, effort, secret_ref, system_prompt, site_context, signal_prompt FROM summary_settings WHERE brand_id = ?1',
       ).bind(b).first();
     },
 
@@ -130,6 +137,108 @@ export function brandStore(env, scope) {
         `INSERT INTO summaries (brand_id, generated_at, model, input_hash, data_to, text, input_tokens, output_tokens)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
       ).bind(b, generatedAt, model, inputHash, dataTo, text, inputTokens, outputTokens).run();
+    },
+
+    async addQuoteArrival({ date, occurredAt, cameFrom }) {
+      await db.prepare('INSERT INTO quote_arrivals (brand_id, date, occurred_at, came_from) VALUES (?1, ?2, ?3, ?4)')
+        .bind(b, date, occurredAt, cameFrom).run();
+    },
+
+    async quoteArrivals({ from, to }) {
+      const { results } = await db.prepare(
+        'SELECT date, came_from FROM quote_arrivals WHERE brand_id = ?1 AND date >= ?2 AND date <= ?3',
+      ).bind(b, from, to).all();
+      return results;
+    },
+
+    async signalRules() {
+      const { results } = await db.prepare('SELECT * FROM signal_rules WHERE brand_id = ?1 AND enabled = 1 ORDER BY id').bind(b).all();
+      return results;
+    },
+
+    async signalRule(id) {
+      return db.prepare('SELECT * FROM signal_rules WHERE brand_id = ?1 AND id = ?2').bind(b, id).first();
+    },
+
+    // Opens a signal unless the same rule and subject already has one open, or had one in its last window.
+    async openSignal(ruleId, subject, detectedOn, facts, quietSince) {
+      const row = await db.prepare(
+        `INSERT INTO signals (brand_id, rule_id, subject, detected_on, facts_json)
+         SELECT ?1, ?2, ?3, ?4, ?5 WHERE NOT EXISTS (
+           SELECT 1 FROM signals WHERE brand_id = ?1 AND rule_id = ?2 AND subject = ?3 AND (status = 'open' OR detected_on > ?6))
+         RETURNING id`,
+      ).bind(b, ruleId, subject, detectedOn, JSON.stringify(facts), quietSince).first();
+      return row?.id ?? null;
+    },
+
+    async expireSignals(ruleId, detectedBefore) {
+      await db.prepare(
+        "UPDATE signals SET status = 'expired' WHERE brand_id = ?1 AND rule_id = ?2 AND status = 'open' AND detected_on < ?3",
+      ).bind(b, ruleId, detectedBefore).run();
+    },
+
+    async signalsAwaitingOutcome() {
+      const { results } = await db.prepare(
+        "SELECT id, rule_id, subject, decided_at FROM signals WHERE brand_id = ?1 AND status = 'done' AND outcome IS NULL",
+      ).bind(b).all();
+      return results;
+    },
+
+    async setOutcome(id, outcome, facts, at) {
+      await db.prepare('UPDATE signals SET outcome = ?3, outcome_json = ?4, outcome_at = ?5 WHERE brand_id = ?1 AND id = ?2')
+        .bind(b, id, outcome, JSON.stringify(facts), at).run();
+    },
+
+    async unexplainedSignals() {
+      const { results } = await db.prepare(
+        `SELECT s.id, s.subject, s.detected_on, s.facts_json, r.label, r.kind, r.metric, r.dimension
+         FROM signals s JOIN signal_rules r ON r.id = s.rule_id
+         WHERE s.brand_id = ?1 AND s.status = 'open' AND s.explanation IS NULL ORDER BY s.id`,
+      ).bind(b).all();
+      return results;
+    },
+
+    async explainSignal(id, explanation, action, model, at) {
+      await db.prepare(
+        'UPDATE signals SET explanation = ?3, action = ?4, model = ?5, explained_at = ?6 WHERE brand_id = ?1 AND id = ?2',
+      ).bind(b, id, explanation, action, model, at).run();
+    },
+
+    async decidedSignals(limit) {
+      const { results } = await db.prepare(
+        `SELECT s.subject, s.action, s.status, s.outcome, s.outcome_json, r.label
+         FROM signals s JOIN signal_rules r ON r.id = s.rule_id
+         WHERE s.brand_id = ?1 AND s.status IN ('done', 'not_useful') ORDER BY s.decided_at DESC LIMIT ?2`,
+      ).bind(b, limit).all();
+      return results;
+    },
+
+    // Open signals with an explanation, newest first, and recent outcomes of done ones.
+    async signalFeed(limit) {
+      const { results } = await db.prepare(
+        `SELECT s.id, s.subject, s.detected_on, s.facts_json, s.status, s.explanation, s.action, s.decided_at,
+                s.outcome, s.outcome_json, r.key AS rule, r.label, r.kind, r.metric, r.dimension
+         FROM signals s JOIN signal_rules r ON r.id = s.rule_id
+         WHERE s.brand_id = ?1 AND ((s.status = 'open' AND s.explanation IS NOT NULL) OR s.status = 'done')
+         ORDER BY CASE s.status WHEN 'open' THEN 0 ELSE 1 END, COALESCE(s.outcome_at, s.decided_at, s.detected_on) DESC, s.id DESC
+         LIMIT ?2`,
+      ).bind(b, limit).all();
+      return results;
+    },
+
+    async decideSignal(id, verdict, at) {
+      return db.prepare(
+        "UPDATE signals SET status = ?3, decided_at = ?4 WHERE brand_id = ?1 AND id = ?2 AND status = 'open' RETURNING id, rule_id",
+      ).bind(b, id, verdict, at).first();
+    },
+
+    async adjustThreshold(rule, threshold, signalId, at) {
+      await db.batch([
+        db.prepare('UPDATE signal_rules SET threshold = ?3 WHERE brand_id = ?1 AND id = ?2').bind(b, rule.id, threshold),
+        db.prepare(
+          'INSERT INTO rule_adjustments (brand_id, rule_id, signal_id, at, old_threshold, new_threshold) VALUES (?1, ?2, ?3, ?4, ?5, ?6)',
+        ).bind(b, rule.id, signalId, at, rule.threshold, threshold),
+      ]);
     },
   };
 }

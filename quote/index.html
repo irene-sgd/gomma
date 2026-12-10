@@ -296,6 +296,17 @@
   var attachmentError = document.getElementById('attachment-error');
   var ERROR_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3.5h1.5v4.5h-1.5V4.5zM8 12.75a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z"/></svg>';
 
+  // The page the visitor was on before this form: a path on this site, another site's host, or direct.
+  function cameFrom() {
+    try {
+      var ref = new URL(document.referrer);
+      if (ref.host === location.host) return ref.pathname;
+      return ref.hostname;
+    } catch (e) {
+      return 'direct';
+    }
+  }
+
   var FIELDS = ['contactName', 'companyName', 'contactEmail', 'project'];
   var MESSAGES = {
     contactName: 'Enter your name.',
@@ -549,7 +560,8 @@
       companyName: value('companyName'),
       contactEmail: value('contactEmail'),
       project: value('project'),
-      nickname: form.elements.nickname.value
+      nickname: form.elements.nickname.value,
+      came_from: cameFrom()
     };
     if (value('timeline')) body.timeline = value('timeline');
     if (checked().length) body.included = checked();
