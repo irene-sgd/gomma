@@ -339,7 +339,8 @@ function Kpi({ label, figure }: { label: string; figure: Compared | null }) {
       label={label}
       value={
         <span className="flex flex-wrap items-center gap-2">
-          {count(figure.value)}
+          {/* Large figures: tabular digits and slightly tight tracking, so numbers line up across tiles. */}
+          <span className="tabular-nums tracking-[-0.02em]">{count(figure.value)}</span>
           {share && share.direction !== "flat" && (
             <Badge variant={share.direction === "up" ? "success" : "neutral"}>
               {share.direction === "up" ? <ArrowUpRight aria-hidden /> : <ArrowDownRight aria-hidden />}
