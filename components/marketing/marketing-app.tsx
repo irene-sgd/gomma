@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { Menu } from "@base-ui/react/menu"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -66,7 +67,39 @@ export function MarketingView() {
 
   const ranges = result?.data?.ranges ?? []
   const active = range ?? result?.data?.range.key
+  const links = result?.data?.sources.flatMap((s) => (s.link ? [s.link] : [])) ?? []
   const action = ranges.length > 0 && (
+    <div className="flex items-center gap-2">
+    {/* Each source's own dashboard, out of sight until asked for: one icon, its menu lists them. */}
+    {links.length > 0 && (
+      <Menu.Root>
+        <Menu.Trigger
+          aria-label="Source dashboards"
+          className={buttonVariants({ variant: "secondary", size: "icon" })}
+        >
+          <ArrowUpRight aria-hidden />
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner align="end" sideOffset={8} className="z-50">
+            {/* Floats above the page, so it is its own surface. */}
+            <Menu.Popup data-pair="raised" className="flex min-w-48 flex-col rounded-lg bg-(--surface) p-1 text-(--ink) outline-none">
+              {links.map((l) => (
+                <Menu.LinkItem
+                  key={l.url}
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-9 items-center rounded-full px-3 font-bold outline-none data-highlighted:bg-(--pair-press-surface)"
+                >
+                  {l.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </Menu.LinkItem>
+              ))}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    )}
     <div role="group" aria-label="Range" className="flex gap-1 rounded-full bg-secondary p-1">
       {ranges.map((r) => (
         <button
@@ -79,6 +112,7 @@ export function MarketingView() {
           {r.label}
         </button>
       ))}
+    </div>
     </div>
   )
 
@@ -108,10 +142,6 @@ export function MarketingView() {
 
   const tz = data.brand.timezone
   const failing = data.sources.filter((s) => s.status === "stale" && s.last_error)
-  // One sync time for the tab: the latest successful sync. A source that has fallen behind gets its own
-  // alert below, so no figure needs its own time.
-  const lastSync = data.sources.reduce<string | null>((at, s) => (s.synced_at && (!at || s.synced_at > at) ? s.synced_at : at), null)
-  const links = data.sources.flatMap((s) => (s.link ? [s.link] : []))
   const showPrev = data.previous.complete
   const chart = data.daily.map((d) => ({
     day: dayLabel(d.date),
@@ -124,28 +154,6 @@ export function MarketingView() {
   return (
     <Shell action={action}>
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2">
-          <p className="text-ink-soft">
-            {lastSync && <>Synced {syncTime(lastSync, tz)}</>}
-          </p>
-          {links.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {links.map((l) => (
-                <a
-                  key={l.url}
-                  href={l.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ variant: "secondary", size: "sm" })}
-                >
-                  {l.label}
-                  <ArrowUpRight aria-hidden />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
         {failing.map((s) => (
           <p key={s.source} role="alert" data-pair="warning" className="rounded-lg bg-(--surface) px-4 py-3 text-(--ink)">
             {s.label} last sync failed: {s.last_error}
@@ -164,10 +172,7 @@ export function MarketingView() {
 
         {data.summary && (
           <TintSurface pair="indigo" className="gap-3 px-6 py-5 text-(--ink)">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-xs font-bold tracking-widest uppercase">AI summary</p>
-              <p className="text-xs text-(--ink-soft)">Written {syncTime(data.summary.generated_at, tz)}</p>
-            </div>
+            <p className="text-xs font-bold tracking-widest uppercase">AI summary</p>
             <div className="flex max-w-3xl flex-col gap-2 text-base">
               {data.summary.text.split(/\n+/).filter((l) => l.trim()).map((para, i) => (
                 <p key={i}>{para.trim()}</p>
@@ -340,9 +345,10 @@ function Signals({ signals, timeZone, onDecided }: { signals: Signal[]; timeZone
 // The change is a small badge beside the figure, so the eye lands on the figure. No change shows
 // nothing there; the hint already says what it was.
 function Kpi({ label, figure }: { label: string; figure: Compared | null }) {
-  if (!figure) return <Metric label={label} value="No data" hint=" " tone="muted" />
+  if (!figure) return <Metric label={label} value="No data" hint="" tone="muted" />
   const share = changeShare(figure.value, figure.previous)
-  const was = figure.previous === null ? null : share?.direction === "flat" ? "Same as the period before" : `Was ${count(figure.previous)}`
+  // The figure before shows only on demand: hovering the badge, or read out with it.
+  const was = figure.previous === null ? undefined : `Was ${count(figure.previous)}`
   return (
     <Metric
       label={label}
@@ -351,15 +357,16 @@ function Kpi({ label, figure }: { label: string; figure: Compared | null }) {
           {/* Large figures: tabular digits and slightly tight tracking, so numbers line up across tiles. */}
           <span className="tabular-nums tracking-[-0.02em]">{count(figure.value)}</span>
           {share && share.direction !== "flat" && (
-            <Badge variant={share.direction === "up" ? "success" : "neutral"}>
+            <Badge variant={share.direction === "up" ? "success" : "neutral"} title={was}>
               {share.direction === "up" ? <ArrowUpRight aria-hidden /> : <ArrowDownRight aria-hidden />}
               <span className="sr-only">{share.direction === "up" ? "Up" : "Down"}</span>
               {share.text}
+              {was && <span className="sr-only">, {was.toLowerCase()}</span>}
             </Badge>
           )}
         </span>
       }
-      hint={was ?? ""}
+      hint=""
     />
   )
 }

@@ -41,7 +41,7 @@ export function Metric({
       >
         {value}
       </span>
-      <span className="text-xs text-ink-soft">{hint}</span>
+      {hint && <span className="text-xs text-ink-soft">{hint}</span>}
     </Tile>
   )
 }
