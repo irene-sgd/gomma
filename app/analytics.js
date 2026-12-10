@@ -4,7 +4,7 @@
 // changed from the footer. With no measurement ID set, this file does nothing and shows nothing.
 (() => {
   // Site configuration: the GA4 web stream's measurement ID (G-XXXXXXX). Empty switches analytics off.
-  const CONFIG = { measurementId: '' };
+  const CONFIG = { measurementId: 'G-Q2MPLB98K3' };
   const KEY = 'gomma-analytics-consent';
   const id = CONFIG.measurementId;
   if (!/^G-[A-Z0-9]+$/.test(id)) return;
