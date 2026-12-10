@@ -91,13 +91,6 @@ export function changeShare(value: number, previous: number | null | undefined) 
   return { direction: value > previous ? ("up" as const) : ("down" as const), text: `${count(Math.abs(pct))}%` }
 }
 
-// "+12", "−3", "No change". Null when the period before is not stored.
-export function changeText(change: number | null | undefined) {
-  if (change === null || change === undefined) return null
-  if (change === 0) return "No change"
-  return `${change > 0 ? "+" : "\u2212"}${count(Math.abs(change))}`
-}
-
 // "14:07" today, "8 Dec, 14:07" otherwise, in the brand's time zone.
 export function syncTime(iso: string, timeZone: string, now = new Date()) {
   const at = new Date(iso)

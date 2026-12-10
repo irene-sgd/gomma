@@ -107,8 +107,10 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     const prevComplete = [...bySource.values()].every((days) => p.prevDays.every((d) => days.has(d)));
     const previous = prevComplete ? sum(rows.filter(inPrev)) : null;
     const synced = daily.reduce((at, r) => latest(at, r.synced_at), null);
-    const sources = [...new Set(daily.map((r) => r.source))];
-    return { ...figure(value, sources.length === 1 ? sources[0] : 'listening', synced), previous, change: previous === null ? null : value - previous };
+    // Several sources add up to one figure: source lists them, comma separated, in catalogue order.
+    const order = catalog.sources.map((x) => x.key);
+    const sources = [...new Set(daily.map((r) => r.source))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    return { ...figure(value, sources.join(','), synced), previous, change: previous === null ? null : value - previous };
   };
 
   const byDate = (metric) => new Map(totals(metric).map((r) => [r.date, r]));

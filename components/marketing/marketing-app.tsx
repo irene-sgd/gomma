@@ -1,11 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
+import { ArrowDownRight, ArrowUpRight } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import {
   ChartContainer,
   ChartTooltip,
@@ -33,7 +35,6 @@ import {
   type Compared,
   type Signal,
   type Verdict,
-  type Figure,
   type MarketingData,
 } from "@/lib/marketing"
 
@@ -106,11 +107,10 @@ export function MarketingView() {
   }
 
   const tz = data.brand.timezone
-  const labels: Record<string, string> = { ...Object.fromEntries(data.sources.map((s) => [s.source, s.label])), listening: "Hacker News, Google News, Bluesky" }
-  const origin = (f: Figure | null | undefined) =>
-    f ? `${labels[f.source] ?? f.source}, synced ${syncTime(f.synced_at, tz)}` : undefined
   const failing = data.sources.filter((s) => s.status === "stale" && s.last_error)
-  const connected = data.sources.filter((s) => s.status !== "not_connected")
+  // One sync time for the tab: the latest successful sync. A source that has fallen behind gets its own
+  // alert below, so no figure needs its own time.
+  const lastSync = data.sources.reduce<string | null>((at, s) => (s.synced_at && (!at || s.synced_at > at) ? s.synced_at : at), null)
   const links = data.sources.flatMap((s) => (s.link ? [s.link] : []))
   const showPrev = data.previous.complete
   const chart = data.daily.map((d) => ({
@@ -120,16 +120,13 @@ export function MarketingView() {
     prev_visits: d.prev_visits,
     prev_page_views: d.prev_page_views,
   }))
-  const chartOrigin = origin(data.daily.findLast((d) => d.page_views)?.page_views)
-  const pagesOrigin = origin(data.top_pages[0]?.page_views)
-  const referrersOrigin = origin(data.top_referrers[0]?.visits)
 
   return (
     <Shell action={action}>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2 px-2">
           <p className="text-ink-soft">
-            {connected.length} of {data.sources.length} sources connected
+            {lastSync && <>Synced {syncTime(lastSync, tz)}</>}
           </p>
           {links.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -183,15 +180,14 @@ export function MarketingView() {
 
         {/* Page views stay on the chart only: the home page's preview iframes count as views. */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <Kpi label="Visits" figure={data.kpis.visits} origin={origin(data.kpis.visits)} />
-          <Kpi label="Quote requests" figure={data.kpis.quote_requests} origin={origin(data.kpis.quote_requests)} />
-          <Kpi label="Mentions" figure={data.kpis.mentions} origin={origin(data.kpis.mentions)} />
+          <Kpi label="Visits" figure={data.kpis.visits} />
+          <Kpi label="Quote requests" figure={data.kpis.quote_requests} />
+          <Kpi label="Mentions" figure={data.kpis.mentions} />
         </div>
 
         <Card>
           <CardHeader>
             <SectionLabel>Daily</SectionLabel>
-            {chartOrigin && <CardAction className="text-xs text-ink-soft">{chartOrigin}</CardAction>}
           </CardHeader>
           <CardContent>
             {data.has_data ? (
@@ -240,13 +236,11 @@ export function MarketingView() {
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           <Ranking
             title="Top pages"
-            origin={pagesOrigin}
             column="Views"
             rows={data.top_pages.map((r) => ({ name: r.path, value: r.page_views.value }))}
           />
           <Ranking
             title="Top referrers"
-            origin={referrersOrigin}
             column="Visits"
             rows={data.top_referrers.map((r) => ({
               name: r.referrer === "(direct)" ? "Direct" : r.referrer,
@@ -334,33 +328,28 @@ function Signals({ signals, timeZone, onDecided }: { signals: Signal[]; timeZone
   )
 }
 
-const TREND = {
-  up: { Icon: ArrowUpRight, label: "Up" },
-  down: { Icon: ArrowDownRight, label: "Down" },
-  flat: { Icon: Minus, label: "" },
-}
-
-function Kpi({ label, figure, origin }: { label: string; figure: Compared | null; origin?: string }) {
+// The change is a small badge beside the figure, so the eye lands on the figure. No change shows
+// nothing there; the hint already says what it was.
+function Kpi({ label, figure }: { label: string; figure: Compared | null }) {
   if (!figure) return <Metric label={label} value="No data" hint=" " tone="muted" />
   const share = changeShare(figure.value, figure.previous)
-  const trend = share && TREND[share.direction]
-  const was = figure.previous === null ? null : `Was ${count(figure.previous)}`
+  const was = figure.previous === null ? null : share?.direction === "flat" ? "Same as the period before" : `Was ${count(figure.previous)}`
   return (
     <Metric
       label={label}
       value={
-        <span className="flex flex-wrap items-center gap-x-3">
+        <span className="flex flex-wrap items-center gap-2">
           {count(figure.value)}
-          {share && trend && (
-            <span className="flex items-center gap-1 text-base">
-              <trend.Icon aria-hidden className="size-5" strokeWidth={2.5} />
-              {trend.label && <span className="sr-only">{trend.label}</span>}
+          {share && share.direction !== "flat" && (
+            <Badge variant={share.direction === "up" ? "success" : "neutral"}>
+              {share.direction === "up" ? <ArrowUpRight aria-hidden /> : <ArrowDownRight aria-hidden />}
+              <span className="sr-only">{share.direction === "up" ? "Up" : "Down"}</span>
               {share.text}
-            </span>
+            </Badge>
           )}
         </span>
       }
-      hint={[was, origin].filter(Boolean).join(", ")}
+      hint={was ?? ""}
     />
   )
 }
@@ -380,12 +369,10 @@ function LegendItem({ color, label, dashed }: { color: string; label: string; da
 
 function Ranking({
   title,
-  origin,
   column,
   rows,
 }: {
   title: string
-  origin?: string
   column: string
   rows: { name: string; value: number }[]
 }) {
@@ -393,7 +380,6 @@ function Ranking({
     <Card>
       <CardHeader>
         <SectionLabel>{title}</SectionLabel>
-        {origin && <CardAction className="text-xs text-ink-soft">{origin}</CardAction>}
       </CardHeader>
       <CardContent>
         {rows.length ? (
