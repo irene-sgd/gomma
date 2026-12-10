@@ -1,44 +1,24 @@
 // Cloudflare Web Analytics through the GraphQL Analytics API (rumPageloadEventsAdaptiveGroups).
-//
-// Per brand day it stores:
-//   visits, page_views                     totals ('' dimension)
-//   page_views and visits per path         'path' (visits per path are entries: visits that started there)
-//   visits per referrer host and landing   'landing' (dimension_value host, dimension_value2 path)
-//   visits per country                     'country'
-//   visits per device type                 'device'
-// and, on the last day, a Cloudflare total for every report range and the period before it ('window').
-// Page views are the group count and visits are sum.visits, the fields the Web Analytics dashboard uses.
-// A visit is a page load whose referrer is another host or empty, so internal navigation has zero visits.
+// Metrics: visits and page_views per brand day, page_views per path, visits per referrer host.
+// Page views are the group count and visits are sum.visits, the same fields the Web Analytics dashboard uses.
 import { addDays, dayStart } from '../time.js';
 
 export const SOURCE = 'cloudflare_web_analytics';
 export const ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql';
-export const TOP_N = 50;
-export const DIRECT = '(direct)';
-// Five blocks per day; Cloudflare refuses a request with too many nodes (60 failed, 50 passed).
-export const DAYS_PER_REQUEST = 8;
+export const TOP_N = 25;
+const DAYS_PER_REQUEST = 8;
 
 export class CollectorError extends Error {}
 
 const FIELD = 'rumPageloadEventsAdaptiveGroups';
-const FILTER = 'AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject';
-
-const baseFilter = (config) => ({ siteTag: config.siteTag, bot: 0, ...(config.host ? { requestHost: config.host } : {}) });
-const windowFilter = (config, timeZone, from, toExclusive) => ({
-  ...baseFilter(config),
-  datetime_geq: dayStart(timeZone, from).toISOString(),
-  datetime_lt: dayStart(timeZone, toExclusive).toISOString(),
-});
 
 export function buildQuery(days) {
   const blocks = days.flatMap((_, i) => [
     `t${i}: ${FIELD}(limit: 1, filter: $d${i}) { count sum { visits } }`,
-    `p${i}: ${FIELD}(limit: ${TOP_N}, filter: $d${i}, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }`,
-    `l${i}: ${FIELD}(limit: ${TOP_N}, filter: $d${i}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { refererHost requestPath } }`,
-    `c${i}: ${FIELD}(limit: ${TOP_N}, filter: $d${i}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { countryName } }`,
-    `v${i}: ${FIELD}(limit: 10, filter: $d${i}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { deviceType } }`,
+    `p${i}: ${FIELD}(limit: ${TOP_N}, filter: $d${i}, orderBy: [count_DESC]) { count dimensions { requestPath } }`,
+    `r${i}: ${FIELD}(limit: ${TOP_N}, filter: $d${i}, orderBy: [sum_visits_DESC]) { sum { visits } dimensions { refererHost } }`,
   ]);
-  const vars = days.map((_, i) => `$d${i}: ${FILTER}!`).join(', ');
+  const vars = days.map((_, i) => `$d${i}: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!`).join(', ');
   return `query ($account: String!, ${vars}) {
   viewer { accounts(filter: { accountTag: $account }) {
     ${blocks.join('\n    ')}
@@ -46,14 +26,9 @@ export function buildQuery(days) {
 }`;
 }
 
-export function buildVariables(config, timeZone, days) {
-  const vars = { account: config.accountTag };
-  days.forEach((d, i) => { vars[`d${i}`] = windowFilter(config, timeZone, d, addDays(d, 1)); });
-  return vars;
-}
-
-// Range totals ending on lastDay, and the same length just before. Adaptive sampling means summed
-// daily totals drift from one range total, and the Web Analytics dashboard shows the range total.
+// Range totals for each report range and the period before it, ending on the last brand day.
+// Adaptive sampling means the sum of daily totals drifts from a single range aggregate,
+// and the Web Analytics dashboard shows the aggregate. Ranges come from the report_ranges table.
 export function windowsFor(ranges, lastDay) {
   return ranges.flatMap((r) => [
     { key: r.key, from: addDays(lastDay, 1 - r.days), to: lastDay },
@@ -62,7 +37,7 @@ export function windowsFor(ranges, lastDay) {
 }
 
 export function buildWindowQuery(windows) {
-  const vars = windows.map((_, i) => `$w${i}: ${FILTER}!`).join(', ');
+  const vars = windows.map((_, i) => `$w${i}: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!`).join(', ');
   const blocks = windows.map((_, i) => `w${i}: ${FIELD}(limit: 1, filter: $w${i}) { count sum { visits } }`);
   return `query ($account: String!, ${vars}) {
   viewer { accounts(filter: { accountTag: $account }) {
@@ -72,9 +47,23 @@ export function buildWindowQuery(windows) {
 }
 
 export function buildWindowVariables(config, timeZone, windows) {
+  const base = { siteTag: config.siteTag, ...(config.host ? { requestHost: config.host } : {}) };
   const vars = { account: config.accountTag };
-  windows.forEach((w, i) => { vars[`w${i}`] = windowFilter(config, timeZone, w.from, addDays(w.to, 1)); });
+  windows.forEach((w, i) => {
+    vars[`w${i}`] = { ...base, datetime_geq: dayStart(timeZone, w.from).toISOString(), datetime_lt: dayStart(timeZone, addDays(w.to, 1)).toISOString() };
+  });
   return vars;
+}
+
+export function parseWindowResponse(body, windows, lastDay) {
+  const account = accountOf(body);
+  return windows.flatMap((w, i) => {
+    const t = account[`w${i}`]?.[0];
+    return [
+      { metric: 'visits', dimension: 'window', dimension_value: w.key, date: lastDay, value: t?.sum?.visits ?? 0 },
+      { metric: 'page_views', dimension: 'window', dimension_value: w.key, date: lastDay, value: t?.count ?? 0 },
+    ];
+  });
 }
 
 function accountOf(body) {
@@ -86,41 +75,35 @@ function accountOf(body) {
   return account;
 }
 
-const point = (metric, dimension, value, date, dimension_value = '', dimension_value2 = '') =>
-  ({ metric, dimension, dimension_value, dimension_value2, date, value });
+export function buildVariables(config, timeZone, days) {
+  const base = { siteTag: config.siteTag, ...(config.host ? { requestHost: config.host } : {}) };
+  const window = (from, to) => ({ ...base, datetime_geq: dayStart(timeZone, from).toISOString(), datetime_lt: dayStart(timeZone, to).toISOString() });
+  const vars = { account: config.accountTag };
+  days.forEach((d, i) => { vars[`d${i}`] = window(d, addDays(d, 1)); });
+  return vars;
+}
 
 // Turns one GraphQL response into metric points. Every requested day gets a total, zero when no page loaded.
+// Totals come from one aggregate per brand day, not summed hours, because sampled hours add up to less.
 export function parseResponse(body, days) {
   const account = accountOf(body);
   const points = [];
   days.forEach((date, i) => {
     const t = account[`t${i}`]?.[0];
-    points.push(point('visits', '', t?.sum?.visits ?? 0, date), point('page_views', '', t?.count ?? 0, date));
+    points.push({ metric: 'visits', dimension: '', dimension_value: '', date, value: t?.sum?.visits ?? 0 });
+    points.push({ metric: 'page_views', dimension: '', dimension_value: '', date, value: t?.count ?? 0 });
     for (const p of account[`p${i}`] || []) {
-      const path = p.dimensions.requestPath || '/';
-      if (p.count) points.push(point('page_views', 'path', p.count, date, path));
-      if (p.sum?.visits) points.push(point('visits', 'path', p.sum.visits, date, path));
+      if (!p.count) continue;
+      points.push({ metric: 'page_views', dimension: 'path', dimension_value: p.dimensions.requestPath || '/', date, value: p.count });
     }
-    for (const l of account[`l${i}`] || []) {
-      if (!l.sum?.visits) continue;
-      points.push(point('visits', 'landing', l.sum.visits, date, l.dimensions.refererHost || DIRECT, l.dimensions.requestPath || '/'));
-    }
-    for (const c of account[`c${i}`] || []) {
-      if (c.sum?.visits) points.push(point('visits', 'country', c.sum.visits, date, c.dimensions.countryName || 'Unknown'));
-    }
-    for (const v of account[`v${i}`] || []) {
-      if (v.sum?.visits) points.push(point('visits', 'device', v.sum.visits, date, v.dimensions.deviceType || 'unknown'));
+    // A visit is a page load whose referrer is another host, so self-referrals carry zero visits and drop out.
+    for (const r of account[`r${i}`] || []) {
+      const visits = r.sum?.visits ?? 0;
+      if (!visits) continue;
+      points.push({ metric: 'visits', dimension: 'referrer', dimension_value: r.dimensions.refererHost || '(direct)', date, value: visits });
     }
   });
   return points;
-}
-
-export function parseWindowResponse(body, windows, lastDay) {
-  const account = accountOf(body);
-  return windows.flatMap((w, i) => {
-    const t = account[`w${i}`]?.[0];
-    return [point('visits', 'window', t?.sum?.visits ?? 0, lastDay, w.key), point('page_views', 'window', t?.count ?? 0, lastDay, w.key)];
-  });
 }
 
 async function post(fetchImpl, token, query, variables) {
@@ -138,7 +121,7 @@ async function post(fetchImpl, token, query, variables) {
   return res.json();
 }
 
-// Pulls the given brand days for one connection, plus range totals ending on `today`.
+// Pulls the given brand days for one connection, plus range totals ending today for each report range.
 // Throws CollectorError on any failure, before anything is written.
 export async function collect({ connection, timeZone, days, today, ranges, token, fetchImpl = fetch }) {
   const { config } = connection;
