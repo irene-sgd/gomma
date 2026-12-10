@@ -11,97 +11,461 @@
    "viewer": {
     "accounts": [
      {
+      "c0": [
+       {
+        "dimensions": {
+         "countryName": "TH"
+        },
+        "sum": {
+         "visits": 25
+        }
+       },
+       {
+        "dimensions": {
+         "countryName": "US"
+        },
+        "sum": {
+         "visits": 3
+        }
+       },
+       {
+        "dimensions": {
+         "countryName": "UY"
+        },
+        "sum": {
+         "visits": 1
+        }
+       }
+      ],
+      "c1": [
+       {
+        "dimensions": {
+         "countryName": "TH"
+        },
+        "sum": {
+         "visits": 24
+        }
+       },
+       {
+        "dimensions": {
+         "countryName": "KR"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "countryName": "US"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "c2": [
+       {
+        "dimensions": {
+         "countryName": "US"
+        },
+        "sum": {
+         "visits": 6
+        }
+       },
+       {
+        "dimensions": {
+         "countryName": "TH"
+        },
+        "sum": {
+         "visits": 2
+        }
+       }
+      ],
+      "l0": [
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 26
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/quote/"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/rodex/index.html"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/rodex/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "l1": [
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 16
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 9
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/barcamp/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/barcamp/preview.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/quote/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/3mvp/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/lovelink/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
+      "l2": [
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 6
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "bing.com",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "",
+         "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 1
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       },
+       {
+        "dimensions": {
+         "refererHost": "gomma.cc",
+         "requestPath": "/barcamp/preview.html"
+        },
+        "sum": {
+         "visits": 0
+        }
+       }
+      ],
       "p0": [
        {
         "count": 126,
         "dimensions": {
          "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 54,
         "dimensions": {
          "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 42,
         "dimensions": {
          "requestPath": "/"
+        },
+        "sum": {
+         "visits": 26
         }
        },
        {
         "count": 27,
         "dimensions": {
          "requestPath": "/rodex/index.html"
+        },
+        "sum": {
+         "visits": 1
         }
        },
        {
         "count": 7,
         "dimensions": {
          "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 1
         }
        },
        {
         "count": 1,
         "dimensions": {
          "requestPath": "/quote/"
+        },
+        "sum": {
+         "visits": 1
         }
        }
       ],
       "p1": [
        {
-        "count": 51,
+        "count": 50,
         "dimensions": {
          "requestPath": "/barcamp/preview.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 48,
         "dimensions": {
          "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 33,
         "dimensions": {
          "requestPath": "/"
+        },
+        "sum": {
+         "visits": 16
         }
        },
        {
         "count": 17,
         "dimensions": {
          "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 9
         }
        },
        {
         "count": 7,
         "dimensions": {
          "requestPath": "/pricing/"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 3,
         "dimensions": {
          "requestPath": "/lovelink/index.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 3,
         "dimensions": {
          "requestPath": "/barcamp/index.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 3,
         "dimensions": {
          "requestPath": "/3mvp/index.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 1,
         "dimensions": {
          "requestPath": "/quote/"
+        },
+        "sum": {
+         "visits": 0
         }
        }
       ],
@@ -110,92 +474,45 @@
         "count": 10,
         "dimensions": {
          "requestPath": "/barcamp/preview.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 10,
         "dimensions": {
          "requestPath": "/rodex/preview.html"
+        },
+        "sum": {
+         "visits": 0
         }
        },
        {
         "count": 9,
         "dimensions": {
          "requestPath": "/"
-        }
-       },
-       {
-        "count": 1,
-        "dimensions": {
-         "requestPath": "/pricing/"
-        }
-       },
-       {
-        "count": 1,
-        "dimensions": {
-         "requestPath": "/index.html"
-        }
-       }
-      ],
-      "r0": [
-       {
-        "dimensions": {
-         "refererHost": ""
-        },
-        "sum": {
-         "visits": 29
-        }
-       },
-       {
-        "dimensions": {
-         "refererHost": "gomma.cc"
-        },
-        "sum": {
-         "visits": 0
-        }
-       }
-      ],
-      "r1": [
-       {
-        "dimensions": {
-         "refererHost": ""
-        },
-        "sum": {
-         "visits": 25
-        }
-       },
-       {
-        "dimensions": {
-         "refererHost": "gomma.cc"
-        },
-        "sum": {
-         "visits": 0
-        }
-       }
-      ],
-      "r2": [
-       {
-        "dimensions": {
-         "refererHost": ""
         },
         "sum": {
          "visits": 7
         }
        },
        {
+        "count": 1,
         "dimensions": {
-         "refererHost": "bing.com"
-        },
-        "sum": {
-         "visits": 1
-        }
-       },
-       {
-        "dimensions": {
-         "refererHost": "gomma.cc"
+         "requestPath": "/pricing/"
         },
         "sum": {
          "visits": 0
+        }
+       },
+       {
+        "count": 1,
+        "dimensions": {
+         "requestPath": "/index.html"
+        },
+        "sum": {
+         "visits": 1
         }
        }
       ],
@@ -209,7 +526,7 @@
       ],
       "t1": [
        {
-        "count": 166,
+        "count": 165,
         "sum": {
          "visits": 25
         }
@@ -220,6 +537,60 @@
         "count": 31,
         "sum": {
          "visits": 8
+        }
+       }
+      ],
+      "v0": [
+       {
+        "dimensions": {
+         "deviceType": "desktop"
+        },
+        "sum": {
+         "visits": 18
+        }
+       },
+       {
+        "dimensions": {
+         "deviceType": "mobile"
+        },
+        "sum": {
+         "visits": 11
+        }
+       }
+      ],
+      "v1": [
+       {
+        "dimensions": {
+         "deviceType": "desktop"
+        },
+        "sum": {
+         "visits": 13
+        }
+       },
+       {
+        "dimensions": {
+         "deviceType": "mobile"
+        },
+        "sum": {
+         "visits": 12
+        }
+       }
+      ],
+      "v2": [
+       {
+        "dimensions": {
+         "deviceType": "desktop"
+        },
+        "sum": {
+         "visits": 7
+        }
+       },
+       {
+        "dimensions": {
+         "deviceType": "mobile"
+        },
+        "sum": {
+         "visits": 1
         }
        }
       ]
@@ -234,7 +605,23 @@
    "viewer": {
     "accounts": [
      {
-      "w30": [
+      "w0": [
+       {
+        "count": 697,
+        "sum": {
+         "visits": 129
+        }
+       }
+      ],
+      "w1": [
+       {
+        "count": 10,
+        "sum": {
+         "visits": 10
+        }
+       }
+      ],
+      "w2": [
        {
         "count": 750,
         "sum": {
@@ -242,11 +629,27 @@
         }
        }
       ],
-      "w7": [
+      "w3": [
        {
-        "count": 698,
+        "count": 130,
         "sum": {
-         "visits": 129
+         "visits": 90
+        }
+       }
+      ],
+      "w4": [
+       {
+        "count": 1000,
+        "sum": {
+         "visits": 340
+        }
+       }
+      ],
+      "w5": [
+       {
+        "count": 100,
+        "sum": {
+         "visits": 100
         }
        }
       ]

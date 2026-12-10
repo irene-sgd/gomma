@@ -2,6 +2,7 @@ import { json } from './http.js';
 import { countRecentScreenings, createLeadPage, findRecentDuplicate, uploadLeadAttachment } from './notion.js';
 import { startScreening } from './screening.js';
 import { validateLead } from './validate.js';
+import { QUOTE_SUBMITTED, recordSiteEvent } from './marketing/events.js';
 
 const MAX_FILE = 20 * 1024 * 1024;
 const MAX_FILES = 5;
@@ -105,6 +106,7 @@ export async function handleIntake(request, env, ctx) {
       uploaded.push(await uploadLeadAttachment(env, attachment));
     }
     const pageId = await createLeadPage(env, lead, uploaded);
+    ctx.waitUntil(recordSiteEvent(env, request, QUOTE_SUBMITTED));
     if (env.AUTO_SCREEN === 'true') {
       ctx.waitUntil(autoScreen(env, pageId, lead).catch((e) => console.error('autoScreen', e.message)));
     }
