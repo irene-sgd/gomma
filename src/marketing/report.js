@@ -68,8 +68,10 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
   const storedDays = new Set(totals('visits').map((r) => r.date));
   const prevComplete = p.prevDays.every((d) => storedDays.has(d));
 
-  // Prefer the range aggregate stored for today, which is what the Web Analytics dashboard shows;
-  // otherwise the sum of the daily totals. The period before follows the same rule.
+  // The current period prefers the range aggregate stored for today, which is what the Web Analytics
+  // dashboard shows; otherwise the sum of the daily totals. The period before prefers the sum of its daily
+  // totals, so the tile agrees with the period before line on the chart: Cloudflare samples older data
+  // more coarsely, and its aggregate for the period before can disagree with its own daily figures.
   const kpi = (metric) => {
     const win = (key) => web.find((r) => r.metric === metric && r.dimension === 'window' && r.dimension_value === key && r.date === p.to);
     const cur = win(range.key);
@@ -77,7 +79,7 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     if (!cur && !daily.length) return null;
     const value = cur ? cur.value : sum(daily);
     const prevWin = win(`${range.key}_prev`);
-    const previous = prevWin ? prevWin.value : prevComplete ? sum(totals(metric).filter(inPrev)) : null;
+    const previous = prevComplete ? sum(totals(metric).filter(inPrev)) : prevWin ? prevWin.value : null;
     const synced = cur ? cur.synced_at : daily.reduce((at, r) => latest(at, r.synced_at), null);
     return { ...figure(value, WEB, synced), previous, change: previous === null ? null : value - previous };
   };

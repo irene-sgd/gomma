@@ -310,6 +310,10 @@ test('the previous period: change on the tiles and a previous line once the peri
   assert.deepEqual([r.kpis.visits.value, r.kpis.visits.previous, r.kpis.visits.change], [14, 7, 7]);
   const partial = buildReport({ scope, range, catalog: { sources: [], ranges: [range] }, connections: [], runs: {}, points: points.slice(0, 10), now: new Date('2026-12-09T12:00:00Z') });
   assert.deepEqual([partial.kpis.visits.previous, partial.kpis.visits.change], [null, null]);
+  // With the period before fully stored, its daily totals win over a disagreeing aggregate.
+  const win = (dimension_value, value) => ({ source: 'cloudflare_web_analytics', metric: 'visits', dimension: 'window', dimension_value, date: '2026-12-09', value, synced_at: 't' });
+  const withWindows = buildReport({ scope, range, catalog: { sources: [], ranges: [range] }, connections: [], runs: {}, points: [...points, win('7d', 15), win('7d_prev', 50)], now: new Date('2026-12-09T12:00:00Z') });
+  assert.deepEqual([withWindows.kpis.visits.value, withWindows.kpis.visits.previous, withWindows.kpis.visits.change], [15, 7, 8]);
 });
 
 test('links into a source come from its console_url and the connection config, only when complete', async () => {
