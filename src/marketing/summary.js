@@ -47,6 +47,7 @@ async function ask({ settings, key, input, fetchImpl }) {
       body: JSON.stringify({
         model: settings.model,
         max_tokens: settings.max_tokens,
+        ...(settings.effort ? { output_config: { effort: settings.effort } } : {}),
         system: settings.system_prompt,
         messages: [{ role: 'user', content: JSON.stringify(input) }],
       }),
@@ -57,7 +58,7 @@ async function ask({ settings, key, input, fetchImpl }) {
   if (!res.ok) throw new SummaryError(`Anthropic API returned HTTP ${res.status}`);
   const data = await res.json();
   const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
-  if (!text) throw new SummaryError('Anthropic API returned no text');
+  if (!text) throw new SummaryError(`Anthropic API returned no text (stop reason ${data.stop_reason || 'unknown'})`);
   return { text, inputTokens: data.usage?.input_tokens ?? null, outputTokens: data.usage?.output_tokens ?? null };
 }
 

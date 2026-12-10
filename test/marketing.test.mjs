@@ -350,7 +350,8 @@ test('AI summary: written from stored figures with the model, prompt and length 
   const [call] = calls;
   assert.equal(call.url, 'https://api.anthropic.com/v1/messages');
   assert.equal(call.headers['x-api-key'], 'model-key');
-  assert.deepEqual([call.body.model, call.body.max_tokens, call.body.system], [settings.model, settings.max_tokens, settings.system_prompt]);
+  assert.deepEqual([call.body.model, call.body.max_tokens, call.body.system, call.body.output_config], [settings.model, settings.max_tokens, settings.system_prompt, { effort: settings.effort }]);
+  assert.equal(settings.effort, 'low');
   const input = JSON.parse(call.body.messages[0].content);
   assert.deepEqual(input.ranges.map((r) => r.range), ['7 days', '30 days']);
   const thirty = input.ranges[1];
