@@ -53,7 +53,8 @@ test('validation errors return 400 with per-field messages and create nothing', 
 
 test('oversized and non-JSON bodies are refused', async () => {
   mockFetch(routes());
-  const big = await handleIntake(intakeRequest({ ...goodLead(), notes: 'x'.repeat(30000) }), env(), ctx());
+  // Over the 20 MB attachment allowance plus the form fields (MAX_BODY in src/intake.js).
+  const big = await handleIntake(intakeRequest({ ...goodLead(), notes: 'x'.repeat(22_000_000) }), env(), ctx());
   assert.equal(big.status, 413);
   const bad = new Request('https://dashboard.gomma.cc/api/intake', { method: 'POST', headers: { Origin: 'https://gomma.cc' }, body: '{nope' });
   assert.equal((await handleIntake(bad, env(), ctx())).status, 400);
@@ -61,7 +62,7 @@ test('oversized and non-JSON bodies are refused', async () => {
 
 test('a declared oversized body is refused before it is read', async () => {
   mockFetch(routes());
-  const req = new Request('https://dashboard.gomma.cc/api/intake', { method: 'POST', headers: { Origin: 'https://gomma.cc', 'Content-Length': '50000' }, body: '{}' });
+  const req = new Request('https://dashboard.gomma.cc/api/intake', { method: 'POST', headers: { Origin: 'https://gomma.cc', 'Content-Length': '30000000' }, body: '{}' });
   assert.equal((await handleIntake(req, env(), ctx())).status, 413);
 });
 

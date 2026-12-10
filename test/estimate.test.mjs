@@ -142,10 +142,11 @@ import { BUDGETS, INCLUDES, TIMELINES } from '../src/options.js';
 
 test('quote form option lists stay in sync with the Worker rules', () => {
   const html = readFileSync(new URL('../quote/index.html', import.meta.url), 'utf8');
-  const optionsOf = (id) => [...html.match(new RegExp(`<select id="${id}"[\\s\\S]*?</select>`))[0].matchAll(/<option(?: value="")?(?: selected)?(?: disabled)?>([^<]+)<\/option>/g)].map((m) => m[1]);
-  const timelines = optionsOf('timeline').filter((o) => o !== 'When do you need it?');
+  // The placeholder option (value="") is not a choice.
+  const optionsOf = (id) => [...html.match(new RegExp(`<select id="${id}"[\\s\\S]*?</select>`))[0].matchAll(/<option( value="")?(?: selected)?(?: disabled)?>([^<]+)<\/option>/g)].filter((m) => !m[1]).map((m) => m[2]);
+  const timelines = optionsOf('timeline');
   assert.deepEqual(timelines, Object.keys(TIMELINES));
-  const budgets = optionsOf('budget').filter((o) => o !== 'Choose a range');
+  const budgets = optionsOf('budget');
   assert.deepEqual(budgets, Object.keys(BUDGETS));
   const included = [...html.matchAll(/name="included" value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(included, Object.keys(INCLUDES));
