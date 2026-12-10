@@ -247,6 +247,13 @@ export function MarketingView() {
               value: r.visits.value,
             }))}
           />
+          {data.top_searches.length > 0 && (
+            <Ranking
+              title="Top searches"
+              column="Impressions"
+              rows={data.top_searches.map((r) => ({ name: r.query, value: r.impressions.value }))}
+            />
+          )}
         </div>
       </div>
     </Shell>

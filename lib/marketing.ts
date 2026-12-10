@@ -55,6 +55,7 @@ export type MarketingData = {
   }[]
   top_pages: { path: string; page_views: Figure }[]
   top_referrers: { referrer: string; visits: Figure }[]
+  top_searches: { query: string; impressions: Figure }[]
 }
 
 export async function fetchMarketing(

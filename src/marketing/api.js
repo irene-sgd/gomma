@@ -55,7 +55,7 @@ export async function handleMarketing(request, env, deps = {}) {
     const [connections, runs, points, summary, signals] = await Promise.all([
       store.connections(),
       store.runSummary(),
-      store.points({ from: p.prevFrom, to: p.to, metrics: ['visits', 'page_views', 'quote_requests', 'mentions'] }),
+      store.points({ from: p.prevFrom, to: p.to, metrics: ['visits', 'page_views', 'quote_requests', 'mentions', 'search_impressions'] }),
       store.latestSummary(),
       store.signalFeed(FEED_LIMIT),
     ]);

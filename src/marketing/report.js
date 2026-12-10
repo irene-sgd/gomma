@@ -147,5 +147,7 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     daily,
     top_pages: top(cur.filter((r) => r.metric === 'page_views' && r.dimension === 'path'), 'path', 'page_views'),
     top_referrers: top(cur.filter((r) => r.metric === 'visits' && r.dimension === 'referrer'), 'referrer', 'visits'),
+    // Search Console runs about three days behind, so this covers the days of the period it has finalised.
+    top_searches: top(points.filter((r) => inCur(r) && r.metric === 'search_impressions' && r.dimension === 'query' && r.value > 0), 'query', 'impressions'),
   };
 }

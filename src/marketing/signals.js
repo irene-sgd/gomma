@@ -21,9 +21,10 @@ const span = (from, to) => {
   return out;
 };
 
-// The current window ends yesterday; baseline windows sit back to back before it.
+// The current window ends yesterday, or lag_days earlier for a source that reports late (Search Console);
+// baseline windows sit back to back before it.
 export function windowsFor(rule, today) {
-  const end = addDays(today, -1);
+  const end = addDays(today, -1 - (rule.lag_days || 0));
   const current = { from: addDays(end, 1 - rule.window_days), to: end };
   const baseline = Array.from({ length: rule.baseline_windows }, (_, i) => {
     const to = addDays(current.from, -1 - i * rule.window_days);

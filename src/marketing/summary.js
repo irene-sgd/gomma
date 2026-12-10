@@ -59,7 +59,23 @@ export function businessInput(rows, weeks) {
   };
 }
 
-export function summaryInput(reports, history, settings, business = []) {
+// Search Console by week: totals, and the top queries and landing pages. Absent when nothing is stored.
+export function searchInput(search, weeks) {
+  if (!search.length) return undefined;
+  const of = (metric, dimension) => search.filter((r) => r.metric === metric && r.dimension === dimension);
+  const weekly = (metric) => weeks.map((w) => of(metric, '').filter((r) => weekStart(r.date) === w).reduce((t, r) => t + r.value, 0));
+  const days = of('search_impressions', '').map((r) => r.date).sort();
+  return {
+    source: 'Google Search Console, about three days behind',
+    to: days.at(-1) ?? null,
+    weekly_impressions: weekly('search_impressions'),
+    weekly_clicks: weekly('search_clicks'),
+    impressions_by_query_and_week: byWeek(of('search_impressions', 'query'), weeks, TOP_PATHS),
+    clicks_by_page_and_week: byWeek(of('search_clicks', 'page'), weeks, TOP_PATHS),
+  };
+}
+
+export function summaryInput(reports, history, settings, business = [], search = []) {
   const first = reports[0];
   const totals = (metric) => new Map(history.filter((r) => r.metric === metric && r.dimension === '').map((r) => [r.date, r.value]));
   const visits = totals('visits');
@@ -93,6 +109,7 @@ export function summaryInput(reports, history, settings, business = []) {
       visits_by_referrer_and_week: byWeek(of('visits', 'referrer'), weeks, TOP_REFERRERS),
     },
     business: businessInput(business, weeks),
+    search: searchInput(search, weeks),
   };
 }
 
@@ -146,7 +163,8 @@ export async function summarizeBrand(env, store, catalog, { now = () => new Date
   const oldest = (await store.oldestDay(WEB)) ?? reports[0].from;
   const history = await store.points({ from: oldest, to: today, metrics: ['visits', 'page_views'] });
   const business = await store.points({ from: `${oldest.slice(0, 7)}-01`, to: today, metrics: ['quote_requests', 'revenue'] });
-  const input = summaryInput(reports, history.filter((r) => r.source === WEB), settings, business);
+  const search = await store.points({ from: oldest, to: today, metrics: ['search_impressions', 'search_clicks'] });
+  const input = summaryInput(reports, history.filter((r) => r.source === WEB), settings, business, search);
   const inputHash = await sha256(JSON.stringify({ model: settings.model, prompt: settings.system_prompt, input }));
   if (last?.input_hash === inputHash) return 'unchanged';
 

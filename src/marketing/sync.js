@@ -6,6 +6,7 @@ import { SIGNALS_RUN } from './report.js';
 import { summarizeBrand } from './summary.js';
 import * as webAnalytics from './sources/cloudflare-web-analytics.js';
 import * as quoteRequests from './sources/quote-requests.js';
+import * as searchConsole from './sources/search-console.js';
 import * as finance from './sources/finance.js';
 import { detectSignals, explainSignals } from './signals.js';
 import { makeListeningCollector } from './listening/collect.js';
@@ -22,6 +23,7 @@ export const COLLECTORS = {
   bluesky: makeListeningCollector('bluesky'),
   rss: makeListeningCollector('rss'),
   topic_trends: collectTopics,
+  [searchConsole.SOURCE]: searchConsole.collect,
 };
 
 // Every run re-pulls the last RECENT_DAYS to pick up late data, and extends history backwards by up to
