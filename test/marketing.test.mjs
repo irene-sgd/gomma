@@ -323,7 +323,7 @@ test('links into a source come from its console_url and the connection config, o
   const { db, env } = setup();
   const sources = (await (await api(env, 'brand=gomma&range=7d')).json()).sources;
   const web = sources.find((s) => s.source === 'cloudflare_web_analytics');
-  assert.deepEqual(web.link, { label: 'Open Cloudflare', url: 'https://dash.cloudflare.com/5272df4f3706f664004b98c8e8386e72/web-analytics/overview?siteTag~in=300c69ddecdd453b83d8966aeed274ee' });
+  assert.deepEqual(web.link, { label: 'Cloudflare', url: 'https://dash.cloudflare.com/5272df4f3706f664004b98c8e8386e72/web-analytics/overview?siteTag~in=300c69ddecdd453b83d8966aeed274ee' });
   assert.equal(sources.find((s) => s.source === 'google_analytics').link, null);
   db.raw.prepare("INSERT INTO connections (brand_id, source, config_json) SELECT id, 'google_analytics', '{\"propertyId\":\"123\"}' FROM brands WHERE slug = 'gomma'").run();
   const ga = (await (await api(env, 'brand=gomma&range=7d')).json()).sources.find((s) => s.source === 'google_analytics');

@@ -139,6 +139,8 @@ export function MarketingView() {
                   className={buttonVariants({ variant: "secondary", size: "sm" })}
                 >
                   {l.label}
+                  <ArrowUpRight aria-hidden />
+                  <span className="sr-only">(opens in a new tab)</span>
                 </a>
               ))}
             </div>
