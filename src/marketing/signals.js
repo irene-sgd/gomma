@@ -41,8 +41,14 @@ const covered = (rows, metric, w) => {
   return span(w.from, w.to).every((d) => have.has(d));
 };
 
+// Every day of the window stored for this subject.
+const coveredSubject = (rows, metric, dimension, subject, w) => {
+  const have = new Set(rows.filter((r) => r.metric === metric && r.dimension === dimension && r.dimension_value === subject).map((r) => r.date));
+  return span(w.from, w.to).every((d) => have.has(d));
+};
+
 // Pure: what one rule finds in the stored rows. Returns [{ subject, facts }], largest first.
-export function evaluateRule(rule, { rows, today, connections = [], runs = {}, sources = [], now }) {
+export function evaluateRule(rule, { rows, today, connections = [], runs = {}, sources = [], mentions = [], now }) {
   const { current, baseline } = windowsFor(rule, today);
   const window = { current, baseline };
   const subjectsOf = () => [...new Set(rows.filter((r) => r.metric === rule.metric && r.dimension === rule.dimension && r.date >= current.from && r.date <= current.to).map((r) => r.dimension_value))];
@@ -53,6 +59,7 @@ export function evaluateRule(rule, { rows, today, connections = [], runs = {}, s
     const subjects = rule.dimension ? subjectsOf() : [''];
     for (const subject of subjects) {
       const key = rule.dimension ? subject : '';
+      if (rule.dimension && ![current, ...baseline].every((w) => coveredSubject(rows, rule.metric, rule.dimension, subject, w))) continue;
       const cur = total(rows, rule.metric, rule.dimension, rule.dimension ? subject : '', current);
       const base = baseline.map((w) => total(rows, rule.metric, rule.dimension, rule.dimension ? subject : '', w));
       const avg = sum(base.map((value) => ({ value }))) / base.length;
@@ -83,6 +90,12 @@ export function evaluateRule(rule, { rows, today, connections = [], runs = {}, s
       if (actual !== undefined && forecast > 0 && actual < rule.threshold * forecast) {
         found.push({ subject: last.slice(0, 7), size: forecast - actual, facts: { month: last.slice(0, 7), actual, forecast, share_of_forecast: round(actual / forecast) } });
       }
+    }
+  } else if (rule.kind === 'new_mention') {
+    const since = addDays(today, -rule.window_days);
+    for (const m of mentions) {
+      if (m.date < since || m.score < rule.threshold) continue;
+      found.push({ subject: m.url, size: m.score, facts: { source: m.source, title: m.title, text: m.text, author: m.author, url: m.url, published_at: m.published_at, score: m.score, matched: JSON.parse(m.matched_json) } });
     }
   } else if (rule.kind === 'source_stale') {
     const active = new Set(connections.map((c) => c.source));
@@ -122,11 +135,17 @@ export async function detectSignals(store, catalog, { now = () => new Date() } =
   const longest = Math.max(...rules.map((r) => r.window_days * (r.baseline_windows + 1)), ...rules.map((r) => 2 * r.follow_up_days + 2));
   const from = addDays(today, -longest - 31);
   const metrics = [...new Set(rules.flatMap((r) => [r.metric, r.context_metric]).filter(Boolean))];
-  const [rows, connections, runs] = await Promise.all([store.points({ from, to: today, metrics }), store.connections(), store.runSummary()]);
+  const mentionWindow = Math.max(0, ...rules.filter((r) => r.kind === 'new_mention').map((r) => r.window_days));
+  const [rows, connections, runs, mentions] = await Promise.all([
+    store.points({ from, to: today, metrics }),
+    store.connections(),
+    store.runSummary(),
+    mentionWindow ? store.mentionsSince(addDays(today, -mentionWindow)) : [],
+  ]);
 
   let opened = 0;
   for (const rule of rules) {
-    for (const f of evaluateRule(rule, { rows, today, connections, runs, sources: catalog.sources, now: at })) {
+    for (const f of evaluateRule(rule, { rows, today, connections, runs, sources: catalog.sources, mentions, now: at })) {
       if (await store.openSignal(rule.id, f.subject, today, f.facts, addDays(today, -rule.window_days))) opened += 1;
     }
   }

@@ -247,7 +247,7 @@ test('API: no data says so, with no numbers', async () => {
   const { env } = setup();
   const body = await (await api(env, 'brand=gomma&range=7d')).json();
   assert.equal(body.has_data, false);
-  assert.deepEqual(body.kpis, { visits: null, page_views: null, quote_requests: null });
+  assert.deepEqual(body.kpis, { visits: null, page_views: null, quote_requests: null, mentions: null });
   assert.ok(body.daily.every((d) => d.visits === null && d.page_views === null));
   assert.deepEqual(body.top_pages, []);
   assert.deepEqual(body.top_referrers, []);

@@ -8,6 +8,8 @@ import * as webAnalytics from './sources/cloudflare-web-analytics.js';
 import * as quoteRequests from './sources/quote-requests.js';
 import * as finance from './sources/finance.js';
 import { detectSignals, explainSignals } from './signals.js';
+import { makeListeningCollector } from './listening/collect.js';
+import { collectTopics } from './listening/topics.js';
 
 // Every source in the sources table with a collector here. A collector returns points for the days it was
 // given, or { dates, points } when it decides its own dates; the dates it covers are replaced in one go.
@@ -15,6 +17,11 @@ export const COLLECTORS = {
   [webAnalytics.SOURCE]: webAnalytics.collect,
   [quoteRequests.SOURCE]: quoteRequests.collect,
   [finance.SOURCE]: finance.collect,
+  hacker_news: makeListeningCollector('hacker_news'),
+  google_news: makeListeningCollector('google_news'),
+  bluesky: makeListeningCollector('bluesky'),
+  rss: makeListeningCollector('rss'),
+  topic_trends: collectTopics,
 };
 
 // Every run re-pulls the last RECENT_DAYS to pick up late data, and extends history backwards by up to

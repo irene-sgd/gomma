@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react"
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 
 import { buttonVariants } from "@/components/ui/button"
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/table"
 import { Metric, SectionLabel } from "@/components/dashboard/primitives"
 import {
-  changeText,
+  changeShare,
   count,
   dayLabel,
   fetchMarketing,
@@ -105,7 +106,7 @@ export function MarketingView() {
   }
 
   const tz = data.brand.timezone
-  const labels = Object.fromEntries(data.sources.map((s) => [s.source, s.label]))
+  const labels: Record<string, string> = { ...Object.fromEntries(data.sources.map((s) => [s.source, s.label])), listening: "Hacker News, Google News, Bluesky" }
   const origin = (f: Figure | null | undefined) =>
     f ? `${labels[f.source] ?? f.source}, synced ${syncTime(f.synced_at, tz)}` : undefined
   const failing = data.sources.filter((s) => s.status === "stale" && s.last_error)
@@ -180,10 +181,11 @@ export function MarketingView() {
           <Signals signals={data.signals} timeZone={tz} onDecided={() => setReload((n) => n + 1)} />
         )}
 
+        {/* Page views stay on the chart only: the home page's preview iframes count as views. */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Kpi label="Visits" figure={data.kpis.visits} origin={origin(data.kpis.visits)} />
-          <Kpi label="Page views" figure={data.kpis.page_views} origin={origin(data.kpis.page_views)} />
           <Kpi label="Quote requests" figure={data.kpis.quote_requests} origin={origin(data.kpis.quote_requests)} />
+          <Kpi label="Mentions" figure={data.kpis.mentions} origin={origin(data.kpis.mentions)} />
         </div>
 
         <Card>
@@ -281,7 +283,16 @@ function Signals({ signals, timeZone, onDecided }: { signals: Signal[]; timeZone
             <li key={s.id} className="flex flex-col gap-1">
               <p className="font-bold">
                 {s.label}
-                {s.subject && <span className="font-normal text-ink-soft">, {s.subject}</span>}
+                {typeof s.facts.url === "string" ? (
+                  <>
+                    {", "}
+                    <a href={s.facts.url} target="_blank" rel="noopener noreferrer" className="font-normal text-link underline-offset-4 hover:underline">
+                      {typeof s.facts.title === "string" && s.facts.title ? s.facts.title : new URL(s.facts.url).hostname}
+                    </a>
+                  </>
+                ) : (
+                  s.subject && <span className="font-normal text-ink-soft">, {s.subject}</span>
+                )}
               </p>
               {s.explanation && <p>{s.explanation}</p>}
               {s.action && <p className="font-bold">Next: <span className="font-normal">{s.action}</span></p>}
@@ -323,19 +334,33 @@ function Signals({ signals, timeZone, onDecided }: { signals: Signal[]; timeZone
   )
 }
 
+const TREND = {
+  up: { Icon: ArrowUpRight, label: "Up" },
+  down: { Icon: ArrowDownRight, label: "Down" },
+  flat: { Icon: Minus, label: "" },
+}
+
 function Kpi({ label, figure, origin }: { label: string; figure: Compared | null; origin?: string }) {
   if (!figure) return <Metric label={label} value="No data" hint=" " tone="muted" />
-  const change = changeText(figure.change)
+  const share = changeShare(figure.value, figure.previous)
+  const trend = share && TREND[share.direction]
+  const was = figure.previous === null ? null : `Was ${count(figure.previous)}`
   return (
     <Metric
       label={label}
       value={
-        <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className="flex flex-wrap items-center gap-x-3">
           {count(figure.value)}
-          {change && <span className="text-sm font-normal text-ink-soft">{change} on the period before</span>}
+          {share && trend && (
+            <span className="flex items-center gap-1 text-base">
+              <trend.Icon aria-hidden className="size-5" strokeWidth={2.5} />
+              {trend.label && <span className="sr-only">{trend.label}</span>}
+              {share.text}
+            </span>
+          )}
         </span>
       }
-      hint={origin ?? ""}
+      hint={[was, origin].filter(Boolean).join(", ")}
     />
   )
 }

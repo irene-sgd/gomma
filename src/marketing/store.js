@@ -151,6 +151,47 @@ export function brandStore(env, scope) {
       return results;
     },
 
+    async listenSettings() {
+      return db.prepare('SELECT min_score, lookback_days, max_results FROM listen_settings WHERE brand_id = ?1').bind(b).first();
+    },
+
+    async listenTerms() {
+      const { results } = await db.prepare('SELECT term, kind, weight FROM listen_terms WHERE brand_id = ?1 AND enabled = 1 ORDER BY id').bind(b).all();
+      return results;
+    },
+
+    async watchTopics() {
+      const { results } = await db.prepare('SELECT label, query, wikipedia FROM watch_topics WHERE brand_id = ?1 AND enabled = 1 ORDER BY id').bind(b).all();
+      return results;
+    },
+
+    // Kept mentions only. A post already stored (same source id or same URL) is left as it is.
+    async saveMentions(source, mentions, foundAt) {
+      if (!mentions.length) return 0;
+      await db.prepare(
+        `INSERT INTO mentions (brand_id, source, external_id, url, title, text, author, published_at, date, found_at, score, matched_json)
+         SELECT ?1, ?2, json_extract(value, '$.external_id'), json_extract(value, '$.url'), json_extract(value, '$.title'),
+           json_extract(value, '$.text'), json_extract(value, '$.author'), json_extract(value, '$.published_at'),
+           json_extract(value, '$.date'), ?3, json_extract(value, '$.score'), json_extract(value, '$.matched')
+         FROM json_each(?4) WHERE true ON CONFLICT DO NOTHING`,
+      ).bind(b, source, foundAt, JSON.stringify(mentions.map((m) => ({ ...m, matched: JSON.stringify(m.matched) })))).run();
+      return mentions.length;
+    },
+
+    async mentionCounts(source, from, to) {
+      const { results } = await db.prepare(
+        'SELECT date, COUNT(*) AS n FROM mentions WHERE brand_id = ?1 AND source = ?2 AND date >= ?3 AND date <= ?4 GROUP BY date',
+      ).bind(b, source, from, to).all();
+      return Object.fromEntries(results.map((r) => [r.date, r.n]));
+    },
+
+    async mentionsSince(date) {
+      const { results } = await db.prepare(
+        'SELECT source, url, title, text, author, published_at, date, score, matched_json FROM mentions WHERE brand_id = ?1 AND date >= ?2 ORDER BY score DESC, published_at DESC',
+      ).bind(b, date).all();
+      return results;
+    },
+
     async signalRules() {
       const { results } = await db.prepare('SELECT * FROM signal_rules WHERE brand_id = ?1 AND enabled = 1 ORDER BY id').bind(b).all();
       return results;

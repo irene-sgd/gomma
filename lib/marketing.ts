@@ -45,7 +45,7 @@ export type MarketingData = {
   summary_error: string | null
   signals: Signal[]
   signals_error: string | null
-  kpis: { visits: Compared | null; page_views: Compared | null; quote_requests: Compared | null }
+  kpis: { visits: Compared | null; page_views: Compared | null; quote_requests: Compared | null; mentions: Compared | null }
   daily: {
     date: string
     visits: Figure | null
@@ -80,6 +80,16 @@ export async function sendVerdict(brand: string, id: number, verdict: Verdict) {
 }
 
 export const count = (n: number) => Math.round(n).toLocaleString("en")
+
+// Change against the period before as a percentage. Null when the period before is not stored.
+// Against zero a percentage means nothing, so a rise from zero is "New".
+export function changeShare(value: number, previous: number | null | undefined) {
+  if (previous === null || previous === undefined) return null
+  if (value === previous) return { direction: "flat" as const, text: "No change" }
+  if (previous === 0) return { direction: "up" as const, text: "New" }
+  const pct = Math.round(((value - previous) / previous) * 100)
+  return { direction: value > previous ? ("up" as const) : ("down" as const), text: `${count(Math.abs(pct))}%` }
+}
 
 // "+12", "−3", "No change". Null when the period before is not stored.
 export function changeText(change: number | null | undefined) {

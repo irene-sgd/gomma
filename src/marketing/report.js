@@ -95,17 +95,21 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     return { ...figure(value, WEB, synced), previous, change: previous === null ? null : value - previous };
   };
 
-  // Quote requests in the period and the one before, from their daily totals (zero days are stored).
-  const quoteTotals = points.filter((r) => r.source === QUOTES && r.metric === QUOTES && r.dimension === '');
-  const quoteDays = new Set(quoteTotals.map((r) => r.date));
-  const quotes = (() => {
-    const daily = quoteTotals.filter(inCur);
+  // A count summed from daily totals over one or more sources (zero days are stored), for the period and
+  // the one before. The period before needs every one of its days stored for each source.
+  const counted = (metric) => {
+    const rows = points.filter((r) => r.metric === metric && r.dimension === '');
+    const daily = rows.filter(inCur);
     if (!daily.length) return null;
     const value = sum(daily);
-    const previous = p.prevDays.every((d) => quoteDays.has(d)) ? sum(quoteTotals.filter(inPrev)) : null;
+    const bySource = new Map();
+    for (const r of rows) bySource.set(r.source, (bySource.get(r.source) || new Set()).add(r.date));
+    const prevComplete = [...bySource.values()].every((days) => p.prevDays.every((d) => days.has(d)));
+    const previous = prevComplete ? sum(rows.filter(inPrev)) : null;
     const synced = daily.reduce((at, r) => latest(at, r.synced_at), null);
-    return { ...figure(value, QUOTES, synced), previous, change: previous === null ? null : value - previous };
-  })();
+    const sources = [...new Set(daily.map((r) => r.source))];
+    return { ...figure(value, sources.length === 1 ? sources[0] : 'listening', synced), previous, change: previous === null ? null : value - previous };
+  };
 
   const byDate = (metric) => new Map(totals(metric).map((r) => [r.date, r]));
   const visits = byDate('visits');
@@ -137,7 +141,7 @@ export function buildReport({ scope, range, catalog, connections, runs, points, 
     summary: summary ? { text: summary.text, generated_at: summary.generated_at, data_to: summary.data_to, model: summary.model } : null,
     signals_error: runs[SIGNALS_RUN]?.last_status === 'error' ? runs[SIGNALS_RUN].last_error : null,
     signals: signals.map(signalView),
-    kpis: { visits: kpi('visits'), page_views: kpi('page_views'), quote_requests: quotes },
+    kpis: { visits: kpi('visits'), page_views: kpi('page_views'), quote_requests: counted(QUOTES), mentions: counted('mentions') },
     daily,
     top_pages: top(cur.filter((r) => r.metric === 'page_views' && r.dimension === 'path'), 'path', 'page_views'),
     top_referrers: top(cur.filter((r) => r.metric === 'visits' && r.dimension === 'referrer'), 'referrer', 'visits'),
