@@ -40,12 +40,22 @@ export type HistoryMonth = {
   clients: Record<string, number>
 }
 
+// One business, its Notion project page and revenue and costs per month
+// (finance-dashboard's ledger, tagged by business).
+export type PortfolioBusiness = {
+  id: string
+  name: string
+  notionProjectId: string
+  months: Record<string, { revenue: number; expense: number }>
+}
+
 export type FinanceData = {
   generatedAt: string
   currentMonth: string
   months: FinanceMonth[]
   history?: HistoryMonth[]
   transactions: FinanceTxn[]
+  portfolio?: PortfolioBusiness[]
 }
 
 export async function fetchFinance(): Promise<FinanceData> {

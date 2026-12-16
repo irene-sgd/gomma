@@ -20,6 +20,15 @@ ORDER BY sort_order, name`;
 export const CATEGORIES_SQL = `SELECT name, personal_only, pass_through
 FROM categories`;
 
+// Revenue and costs per business per month (finance-dashboard's businesses table and
+// ledger.business_id). Totals only: no row, payee or account leaves the database.
+export const PORTFOLIO_SQL = `SELECT b.id, b.name, b.notion_project_id, substr(l.paid_date, 1, 7) AS month, l.type, ROUND(SUM(l.amount), 2) AS total
+FROM businesses b
+LEFT JOIN ledger l ON l.business_id = b.id AND l.deleted_at IS NULL AND l.realm = 'Business' AND l.type IN ('Revenue', 'Expense') AND l.paid_date IS NOT NULL
+WHERE b.archived_at IS NULL
+GROUP BY b.id, month, l.type
+ORDER BY b.sort_order, b.name, month`;
+
 const LEDGER_HEADER = ['Transaction', 'Type', 'Amount', 'Category', 'Realm', 'Paid Date', 'Notes', 'Account'];
 const ACCOUNTS_HEADER = ['Name', 'Account Number', 'Opening Balance', 'Opening Date', 'Archived At', 'Scope'];
 const CATEGORIES_HEADER = ['Name', 'Personal Only', 'Pass Through'];
@@ -28,9 +37,9 @@ const CATEGORIES_HEADER = ['Name', 'Personal Only', 'Pass Through'];
 export async function readLedger(env) {
   const db = env.LEDGER_DB;
   if (!db) throw new FinanceDataError('LEDGER_DB binding is not set');
-  let ledger, accounts, categories;
+  let ledger, accounts, categories, portfolio;
   try {
-    [ledger, accounts, categories] = await db.batch([db.prepare(LEDGER_SQL), db.prepare(ACCOUNTS_SQL), db.prepare(CATEGORIES_SQL)]);
+    [ledger, accounts, categories, portfolio] = await db.batch([db.prepare(LEDGER_SQL), db.prepare(ACCOUNTS_SQL), db.prepare(CATEGORIES_SQL), db.prepare(PORTFOLIO_SQL)]);
   } catch {
     throw new FinanceDataError('Ledger database unreadable');
   }
@@ -44,5 +53,6 @@ export async function readLedger(env) {
       ...accounts.results.map((r) => [r.name, r.account_number, r.opening_balance, r.opening_date, r.archived_at ?? '', r.scope ?? '']),
     ],
     categories: [CATEGORIES_HEADER, ...categories.results.map((r) => [r.name, r.personal_only, r.pass_through])],
+    portfolio: portfolio?.results ?? [],
   };
 }
