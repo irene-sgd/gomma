@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader } from "@/components/ui/empty"
 import {
@@ -18,13 +17,6 @@ import {
 import { baht, monthLabel, signedBaht } from "@/lib/format"
 import type { LiveData, Project } from "@/lib/types"
 import { cn } from "cn"
-
-const statusVariant = (status: string) =>
-  status === "Completed"
-    ? "success"
-    : status === "Pending"
-      ? "default"
-      : "active"
 
 export function FinanceTab({
   project,
@@ -104,7 +96,7 @@ export function FinanceTab({
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead>Transaction</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Date</TableHead>
                       <TableHead className="text-right">Amount</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -119,10 +111,8 @@ export function FinanceTab({
                               {t.category || t.type}
                             </span>
                           </TableCell>
-                          <TableCell>
-                            <Badge variant={statusVariant(t.status)}>
-                              {t.status}
-                            </Badge>
+                          <TableCell className="whitespace-nowrap text-ink-soft">
+                            {t.date}
                           </TableCell>
                           <TableCell
                             className={cn(

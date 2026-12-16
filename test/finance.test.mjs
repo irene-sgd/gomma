@@ -450,3 +450,10 @@ test('portfolio: revenue and costs per business per month, a business with no ro
     { id: 'barcamp', name: 'BarCamp', notionProjectId: '', months: {} },
   ]);
 });
+
+test('publicTransactions carries the business tag, so a project page can list its own money', () => {
+  const header = [...H, 'Business'];
+  const rows = businessRows([header, [...row({ t: 'Pausa admin', type: 'Expense', amount: 60 }), 'pausa'], [...row({ t: 'Client', type: 'Revenue', amount: 900 }), '']], parseAccounts(ACCOUNTS), FLAGS);
+  const txns = publicTransactions(rows, 10);
+  assert.deepEqual(txns.map((t) => [t.transaction, t.business]).sort(), [['Client', ''], ['Pausa admin', 'pausa']]);
+});

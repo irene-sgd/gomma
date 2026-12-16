@@ -6,6 +6,7 @@ import type {
   TaskCounts,
   Transaction,
 } from "@/lib/types"
+import { fetchFinance as fetchLedgerFinance } from "@/lib/finance"
 
 // Same origin in production (dashboard.gomma.cc serves both the app and the API).
 // For local development set NEXT_PUBLIC_API_BASE to a running Worker.
@@ -114,64 +115,43 @@ function countTasks(tasks: Page[]): TaskCounts {
   return counts
 }
 
+// A project's money is finance-dashboard's ledger, through the same /api/finance
+// payload the Finance page uses (one calculation). The project is matched to its
+// business by Notion page id. Notion Master Finance is read only for what the
+// ledger has no field for: payments awaiting reimbursement.
 async function fetchFinance(
   project: Project,
   token: string
 ): Promise<FinanceData> {
-  const empty: FinanceData = {
-    spend: 0,
-    revenue: 0,
-    investment: 0,
-    loan: 0,
-    reimb: 0,
-    txns: [],
-    monthly: {},
-  }
-  try {
-    const pages = await queryAll(FINANCE_DB, token, {
+  const empty: FinanceData = { spend: 0, revenue: 0, investment: 0, loan: 0, reimb: 0, txns: [], monthly: {} }
+  const out: FinanceData = { ...empty, txns: [], monthly: {} }
+  const [ledger, reimbPages] = await Promise.all([
+    fetchLedgerFinance().catch((e) => {
+      console.error("Finance fetch error:", e)
+      return null
+    }),
+    queryAll(FINANCE_DB, token, {
       filter: {
-        property: "Master Project Dashboard",
-        relation: { contains: cleanId(project.notionId) },
+        and: [
+          { property: "Master Project Dashboard", relation: { contains: cleanId(project.notionId) } },
+          { property: "Status", status: { equals: "Awaiting Reimbursement" } },
+        ],
       },
       page_size: 50,
-    })
-    const out: FinanceData = { ...empty, txns: [], monthly: {} }
-    for (const t of pages) {
-      const p = t.properties ?? {}
-      const amount = p.Amount?.number ?? 0
-      const type = p.Type?.select?.name ?? ""
-      const status = p.Status?.status?.name ?? ""
-      const date = p.Date?.date?.start ?? ""
-
-      if (type === "Expense") out.spend += amount
-      else if (type === "Revenue") out.revenue += amount
-      else if (type === "Investment") out.investment += amount
-      else if (type === "Loan") out.loan += amount
-      if (status === "Awaiting Reimbursement") out.reimb += amount
-
-      if (date) {
-        const month = date.substring(0, 7)
-        const m = (out.monthly[month] ??= { expense: 0, revenue: 0 })
-        if (type === "Expense") m.expense += amount
-        else if (type === "Revenue") m.revenue += amount
-      }
-
-      const txn: Transaction = {
-        name: text(p.Transaction?.title) || "Untitled",
-        amount,
-        type,
-        status,
-        category: p.Category?.select?.name ?? "",
-        date,
-      }
-      out.txns.push(txn)
-    }
-    out.txns.sort((a, b) => (b.date > a.date ? 1 : -1))
-    return out
-  } catch (e) {
-    console.error("Finance fetch error:", e)
-    return empty
+    }).catch(() => [] as Page[]),
+  ])
+  out.reimb = reimbPages.reduce((s, t) => s + (t.properties?.Amount?.number ?? 0), 0)
+  const business = ledger?.portfolio?.find((b) => b.notionProjectId && cleanId(b.notionProjectId) === cleanId(project.notionId))
+  if (!business) return out
+  for (const [month, m] of Object.entries(business.months)) {
+    out.monthly[month] = { expense: m.expense, revenue: m.revenue }
+    out.spend += m.expense
+    out.revenue += m.revenue
   }
+  out.txns = business.transactions
+    .filter((t) => t.type === "Revenue" || t.type === "Expense")
+    .map((t) => ({ name: t.transaction, amount: t.amount, type: t.type, status: "", category: t.category, date: t.date }))
+  return out
 }
 
 export async function fetchProjectLiveData(
