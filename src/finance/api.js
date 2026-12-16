@@ -24,7 +24,7 @@ export function buildPayload({ ledger, accounts, categories, portfolio, forecast
     ...monthSummary(month, rows, accs, fc),
     status: month < current ? 'past' : month === current ? 'current' : 'future',
   }));
-  return { generatedAt: now.toISOString(), currentMonth: current, months, history: monthlyHistory(rows, accs, current), transactions: publicTransactions(rows, 100), portfolio: buildPortfolio(portfolio ?? []) };
+  return { generatedAt: now.toISOString(), currentMonth: current, months, history: monthlyHistory(rows, accs, current), transactions: publicTransactions(rows, 100), portfolio: buildPortfolio(portfolio ?? []).map((b) => ({ ...b, transactions: publicTransactions(rows.filter((r) => r.business === b.id), 50) })) };
 }
 
 export async function handleFinance(request, env, deps = {}) {

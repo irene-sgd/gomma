@@ -5,7 +5,7 @@
 import { FinanceDataError } from './ledger.js';
 
 // Only rows on active Business accounts leave the database; personal rows are never read.
-export const LEDGER_SQL = `SELECT transaction_name, type, amount, category, realm, paid_date, notes, account
+export const LEDGER_SQL = `SELECT transaction_name, type, amount, category, realm, paid_date, notes, account, business_id
 FROM ledger
 WHERE deleted_at IS NULL
   AND account IN (SELECT name FROM accounts WHERE scope = 'Business' AND archived_at IS NULL)
@@ -29,7 +29,7 @@ WHERE b.archived_at IS NULL
 GROUP BY b.id, month, l.type
 ORDER BY b.sort_order, b.name, month`;
 
-const LEDGER_HEADER = ['Transaction', 'Type', 'Amount', 'Category', 'Realm', 'Paid Date', 'Notes', 'Account'];
+const LEDGER_HEADER = ['Transaction', 'Type', 'Amount', 'Category', 'Realm', 'Paid Date', 'Notes', 'Account', 'Business'];
 const ACCOUNTS_HEADER = ['Name', 'Account Number', 'Opening Balance', 'Opening Date', 'Archived At', 'Scope'];
 const CATEGORIES_HEADER = ['Name', 'Personal Only', 'Pass Through'];
 
@@ -46,7 +46,7 @@ export async function readLedger(env) {
   return {
     ledger: [
       LEDGER_HEADER,
-      ...ledger.results.map((r) => [r.transaction_name, r.type, r.amount, r.category, r.realm, r.paid_date ?? '', r.notes, r.account]),
+      ...ledger.results.map((r) => [r.transaction_name, r.type, r.amount, r.category, r.realm, r.paid_date ?? '', r.notes, r.account, r.business_id ?? '']),
     ],
     accounts: [
       ACCOUNTS_HEADER,

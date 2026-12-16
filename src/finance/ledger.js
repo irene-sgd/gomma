@@ -195,6 +195,7 @@ export function businessRows(ledgerRows, accounts, flags = NO_CATEGORY_FLAGS) {
       transaction: redact(String(get(r, 'Transaction')).trim()),
       account: account.name,
       accountMask: account.mask,
+      business: String(get(r, 'Business') || ''),
       passThrough: flags.passThrough.has(rawCategory),
       personalOnly: flags.personalOnly.has(rawCategory),
       _text: norm(`${get(r, 'Transaction')} ${get(r, 'Category')} ${get(r, 'Notes')}`),
@@ -348,5 +349,6 @@ export function publicTransactions(rows, limit = 50) {
       transaction: r.type.startsWith('Transfer') ? TRANSFER_LABEL[transferLine(r)] || r.type : r.transaction,
       account: r.account,
       accountMask: r.accountMask,
+      business: r.business || '',
     }));
 }

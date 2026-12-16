@@ -24,6 +24,7 @@ export type FinanceTxn = {
   transaction: string
   account: string
   accountMask: string
+  business: string
 }
 
 export type HistoryMonth = {
@@ -47,6 +48,7 @@ export type PortfolioBusiness = {
   name: string
   notionProjectId: string
   months: Record<string, { revenue: number; expense: number }>
+  transactions: FinanceTxn[]
 }
 
 export type FinanceData = {
