@@ -6,7 +6,8 @@ import {
   businessRows, compare, parseCategoryFlags, FinanceDataError, isPassThrough, maskAccount, monthSummary, parseAccounts, parseAmount, parseDMY, parseISODate, parseForecast, publicTransactions,
 } from '../src/finance/ledger.js';
 import { _resetCache, readForecast } from '../src/finance/sheets.js';
-import { ACCOUNTS_SQL, CATEGORIES_SQL, LEDGER_SQL, readLedger } from '../src/finance/d1.js';
+import { ACCOUNTS_SQL, CATEGORIES_SQL, LEDGER_SQL, PORTFOLIO_SQL, readLedger } from '../src/finance/d1.js';
+import { buildPortfolio } from '../src/finance/portfolio.js';
 
 const ACCOUNTS = [
   ['ID', 'Name', 'Type', 'Currency', 'Institution', 'Account Number', 'Opening Balance', 'Opening Date', 'Created At', 'Archived At', ''],
@@ -221,7 +222,7 @@ test('sheets client: GET only, readonly scope, only the Forecast tab of the mode
 });
 
 test('ledger reader: fixed SELECTs only, business accounts only, tables the model parses', async () => {
-  for (const sql of [LEDGER_SQL, ACCOUNTS_SQL, CATEGORIES_SQL]) {
+  for (const sql of [LEDGER_SQL, ACCOUNTS_SQL, CATEGORIES_SQL, PORTFOLIO_SQL]) {
     assert.match(sql, /^SELECT /);
     assert.doesNotMatch(sql, /\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|REPLACE)\b/i);
   }
@@ -237,7 +238,7 @@ test('ledger reader: fixed SELECTs only, business accounts only, tables the mode
   };
   const { ledger, accounts, categories } = await readLedger({ LEDGER_DB: db });
   assert.deepEqual(categories, [['Name', 'Personal Only', 'Pass Through'], ['Royalties', 0, 0]]);
-  assert.deepEqual(prepared, [LEDGER_SQL, ACCOUNTS_SQL, CATEGORIES_SQL]);
+  assert.deepEqual(prepared, [LEDGER_SQL, ACCOUNTS_SQL, CATEGORIES_SQL, PORTFOLIO_SQL]);
   const accs = parseAccounts(accounts);
   assert.deepEqual(accs.map((a) => [a.name, a.scope, a.mask]), [['Reserve', 'Business', 'x1170'], ['KMake Kasikorn Wallet', 'Personal', 'x8504']]);
   const rows = businessRows(ledger, accs);
@@ -436,4 +437,16 @@ test('category flags follow finance-dashboard: a business royalty payout is an o
   const old = parseCategoryFlags([CATEGORIES[0], ['Royalties', 1, 1]]);
   assert.equal(ops(old), 50, 'flags on Royalties keep it out');
   assert.equal(parseCategoryFlags(undefined), parseCategoryFlags([]));
+});
+
+test('portfolio: revenue and costs per business per month, a business with no rows kept', () => {
+  const p = buildPortfolio([
+    { id: 'pausa', name: 'Pausa', notion_project_id: 'n1', month: '2026-12', type: 'Expense', total: 369 },
+    { id: 'pausa', name: 'Pausa', notion_project_id: 'n1', month: '2026-12', type: 'Revenue', total: 1000 },
+    { id: 'barcamp', name: 'BarCamp', notion_project_id: '', month: null, type: null, total: null },
+  ]);
+  assert.deepEqual(p, [
+    { id: 'pausa', name: 'Pausa', notionProjectId: 'n1', months: { '2026-12': { revenue: 1000, expense: 369 } } },
+    { id: 'barcamp', name: 'BarCamp', notionProjectId: '', months: {} },
+  ]);
 });

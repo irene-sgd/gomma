@@ -105,6 +105,15 @@ export function FinanceView() {
   const revPlan = covered.reduce((t, m) => t + (line(m, "Revenue")?.forecast ?? 0), 0)
   const revRatio = revPlan > 0 ? revActual / revPlan : null
   const recent = data.transactions.filter((t) => inPeriod.has(t.date.slice(0, 7)))
+  // Each business over the chosen period, from the ledger's business tag.
+  const portfolio = (data.portfolio ?? []).map((b) => {
+    const inside = Object.entries(b.months).filter(([m]) => inPeriod.has(m)).map(([, v]) => v)
+    return {
+      ...b,
+      revenue: inside.reduce((t, v) => t + v.revenue, 0),
+      expense: inside.reduce((t, v) => t + v.expense, 0),
+    }
+  })
   const point = (v: number | null) => (v === null ? null : Math.round(v * 1000) / 10)
   const series = months.map((m) => {
     const t = totalsOf([m])
@@ -300,6 +309,49 @@ export function FinanceView() {
             <SpendPie data={spend} />
           </CardContent>
         </Card>
+
+        {portfolio.length > 0 && (
+          <Card>
+            <CardHeader>
+              <SectionLabel>Businesses</SectionLabel>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead />
+                    <TableHead className="text-right">Revenue</TableHead>
+                    <TableHead className="text-right">Costs</TableHead>
+                    <TableHead className="text-right">Net</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {portfolio.map((b) => (
+                    <TableRow key={b.id}>
+                      <TableCell className="font-bold">
+                        {b.notionProjectId ? (
+                          <a
+                            href={`https://app.notion.com/p/${b.notionProjectId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-link underline-offset-4 hover:underline"
+                          >
+                            {b.name}
+                          </a>
+                        ) : (
+                          b.name
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">{money(b.revenue)}</TableCell>
+                      <TableCell className="text-right">{money(b.expense)}</TableCell>
+                      <TableCell className="text-right font-bold">{money(b.revenue - b.expense)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
